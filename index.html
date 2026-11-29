@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lọc Phim Hoàng Hải</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif:ital,wght@0,400;0,700;1,700&family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, the evening-at-the-movies feel of a Vietnamese streaming site, without ads or popups
+   IDEA the home page of CoiPhim / Motchill rebuilt clean for one person's own film list
+   PICTURE a coverflow of featured films and a wall of drawn posters: every film gets cover art from its group (colour, motif, monogram)
+   COLOUR charcoal #161719 ground, panels #202124, signal green #2db24a for actions and badges, gold #ffc21a for favourites
+   TYPE Noto Serif 700 for titles (as CoiPhim) + Be Vietnam Pro for text, both carry Vietnamese marks
+   LAYOUT laptop: header (logo, search pill, actions), sticky menu, hero, rows + ranking sidebar; browse: filter bar, poster grid, pages; phone: stacked, menu scrolls, 2 posters a row */
+:root{color-scheme:dark;--bg:#161719;--pan:#202124;--pan2:#2a2c30;--deep:#111214;--line:#383b41;--ink:#ededed;--mut:#a7abb3;--acc:#2db24a;--acc2:#1a7a2f;--pop:#ffc21a;--pop-ink:#2a1b00;--warn:#ffb15c}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Be Vietnam Pro",system-ui,"Segoe UI",Arial,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+h1,h2,h3{font-family:"Noto Serif",Georgia,serif;font-weight:700;line-height:1.15;margin:0}
+svg.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+:focus-visible{outline:3px solid var(--pop);outline-offset:2px}
+[hidden]{display:none!important}
+.w{max-width:1240px;margin:0 auto;padding-left:max(16px,3vw);padding-right:max(16px,3vw)}
+.hd{background:var(--deep)}
+.hd-in{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px 28px;align-items:center;padding-top:14px;padding-bottom:14px}
+.logo{display:flex;align-items:center;gap:10px;border:0;background:none;padding:0;cursor:pointer;text-align:left}
+.logo svg{width:46px;height:46px;flex:none}
+.logo b{display:block;font:700 27px/1 "Noto Serif",serif}
+.logo small{display:block;color:var(--acc);font-size:13px;font-weight:600;margin-top:3px}
+.srch{display:flex;align-items:center;background:var(--pan2);border:1px solid var(--line);border-radius:999px;padding:4px;width:100%;max-width:640px;justify-self:center}
+.srch:focus-within{border-color:var(--acc)}
+.srch input{flex:1;height:44px;border:0;background:transparent;padding:0 16px;font-size:16px;outline:0}
+.srch button{height:42px;padding:0 18px;border-radius:999px;border:0;background:var(--deep);color:var(--acc);font-weight:700;cursor:pointer;white-space:nowrap}
+.acts{display:flex;gap:8px}
+.ib{min-height:44px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:var(--pan);color:var(--ink);font-weight:600;font-size:14px;display:inline-flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;white-space:nowrap;text-decoration:none}
+.ib:hover{border-color:var(--mut)}
+.ib.g{background:var(--acc);border-color:var(--acc);color:#04170a;font-weight:700}
+.nv{background:var(--pan);border-bottom:1px solid #000;position:sticky;top:0;z-index:6}
+.nv-in{display:flex;overflow-x:auto;scrollbar-width:none}
+.nv-in::-webkit-scrollbar{display:none}
+.nv-in button{flex:none;min-height:54px;padding:0 18px;border:0;border-bottom:3px solid transparent;background:none;color:#cfd2d8;font-weight:700;font-size:15px;cursor:pointer;white-space:nowrap}
+.nv-in button:hover{color:#fff}
+.nv-in button[aria-current=true]{color:#fff;border-bottom-color:var(--acc)}
+.nv-in .nv-g{margin-left:auto;background:#1a1b1e;color:var(--acc);display:inline-flex;align-items:center;gap:8px;padding:0 22px}
+.mg{position:absolute;right:max(16px,3vw);top:100%;width:min(540px,calc(100% - 32px));background:var(--pan);border:1px solid var(--line);border-top:3px solid var(--acc);border-radius:0 0 12px 12px;padding:12px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;box-shadow:0 20px 40px rgb(0 0 0 / .55)}
+.mg button{min-height:46px;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:var(--pan2);cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:600;text-align:left}
+.mg button span{color:var(--mut);font-variant-numeric:tabular-nums}
+.art{display:block;position:absolute;inset:0;overflow:hidden;container-type:inline-size;background:linear-gradient(200deg,var(--a) 0%,var(--b) 78%);filter:hue-rotate(var(--r,0deg));transition:transform .35s}
+.art::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(120deg,rgb(255 255 255 / .045) 0 2px,transparent 2px 10px),radial-gradient(110% 70% at 85% 8%,rgb(255 255 255 / .22),transparent 60%)}
+.art .mono{position:absolute;right:-3%;top:0;font:700 56cqw/1 "Noto Serif",serif;color:rgb(255 255 255 / .15);letter-spacing:-.05em}
+.art .mo{position:absolute;left:20%;top:20%;width:60%;height:auto;fill:none;stroke:#fff;stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round;opacity:.42}
+.art.wide .mono{font-size:30cqw;right:2%;top:-4%}
+.art.wide .mo{left:auto;right:8%;top:14%;width:34%}
+.hero{padding-top:22px}
+.hero-w{position:relative}
+.track{position:relative;display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:6px 9%}
+.track::-webkit-scrollbar{display:none}
+.slide{position:relative;flex:0 0 82%;aspect-ratio:21/9;border-radius:6px;overflow:hidden;scroll-snap-align:center;opacity:.42;transform:scale(.93);transition:opacity .35s,transform .35s;background:#000}
+.slide.on{opacity:1;transform:none}
+.cap{position:absolute;left:0;right:0;bottom:0;padding:clamp(16px,3vw,34px);background:linear-gradient(transparent,rgb(0 0 0 / .85));display:grid;gap:4px;justify-items:start}
+.cap h2{font-size:clamp(26px,3.6vw,46px);text-shadow:0 2px 14px rgb(0 0 0 / .6)}
+.cap p{margin:0;color:#e6e6e6;font-weight:600}
+.cap .ib{margin-top:10px}
+.tags2{display:flex;flex-wrap:wrap;gap:6px}
+.tags2 span{background:var(--acc2);color:#fff;font-size:12.5px;font-weight:700;padding:2px 8px;border-radius:3px}
+.tags2 .w2{background:var(--pop);color:var(--pop-ink)}
+.hnav{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;border:0;background:rgb(0 0 0 / .6);color:#fff;cursor:pointer;display:grid;place-items:center;z-index:2}
+.hprev{left:max(10px,2vw)}
+.hnext{right:max(10px,2vw)}
+.pager{display:flex;justify-content:center;gap:8px;margin-top:16px;flex-wrap:wrap}
+.pager button{min-width:34px;height:32px;border-radius:5px;border:0;background:#e9e9e9;color:#111;font-weight:700;font-size:13px;cursor:pointer}
+.pager button[aria-current=true]{background:var(--acc);color:#fff}
+.home{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:30px;padding-top:30px;padding-bottom:30px;align-items:start}
+.row{margin-bottom:34px}
+.sh{position:relative;display:flex;align-items:center;gap:8px;padding:0 0 10px 18px;border-bottom:1px solid #4a4d54;margin-bottom:16px}
+.sh::before{content:"";position:absolute;left:0;top:0;bottom:12px;width:7px;border-radius:4px;background:var(--acc)}
+.sh h2{font-size:25px;flex:1}
+.sh h2 span{color:var(--mut);font:600 15px "Be Vietnam Pro",sans-serif;margin-left:6px}
+.more{border:0;background:none;color:#e8e8e8;font-weight:600;font-size:14px;display:inline-flex;align-items:center;gap:6px;cursor:pointer;min-height:40px;padding:0 4px;white-space:nowrap}
+.more svg{color:var(--acc)}
+.arr{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:var(--pan);color:var(--ink);cursor:pointer;display:grid;place-items:center;flex:none}
+.strip{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(150px,168px);gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:10px;scrollbar-width:thin;scrollbar-color:#444 transparent}
+.strip>*{scroll-snap-align:start}
+.pc{position:relative}
+.pc-p{position:relative;display:block;width:100%;aspect-ratio:2/3;border:0;padding:0;border-radius:6px 6px 0 0;overflow:hidden;cursor:pointer;background:#000;color:#fff;text-align:center}
+.pc-p:hover .art{transform:scale(1.05)}
+.bd{position:absolute;left:6px;top:6px;display:grid;gap:4px;justify-items:start;z-index:1}
+.bd span{background:var(--acc2);color:#fff;font-size:12px;font-weight:700;padding:1px 6px;border-radius:3px}
+.bd .s{background:rgb(0 0 0 / .78);color:#ddd}
+.bd .w2{background:var(--pop);color:var(--pop-ink)}
+.bd .l{background:#fff;color:#0b3d18}
+.tt{position:absolute;left:0;right:0;bottom:0;padding:40px 8px 9px;background:linear-gradient(transparent,rgb(0 0 0 / .88) 52%);z-index:1}
+.tt span{font:700 16px/1.25 "Noto Serif",serif;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.pc-fav{position:absolute;right:6px;top:6px;width:38px;height:38px;border-radius:50%;border:0;background:rgb(0 0 0 / .6);color:#fff;display:grid;place-items:center;cursor:pointer;z-index:2}
+.pc-fav[aria-pressed=true]{background:var(--pop);color:var(--pop-ink)}
+.pc-fav[aria-pressed=true] svg{fill:currentColor}
+.pc-bar{background:var(--acc2);color:#fff;text-align:center;font-size:13px;font-weight:700;padding:4px 6px;border-radius:0 0 6px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pc-en{margin:6px 2px 0;font-size:13px;color:var(--mut);text-align:center;line-height:1.3}
+.pc.seen .pc-p .art{opacity:.55}
+.box{background:var(--deep);border-radius:8px;padding:18px 18px 10px;margin-bottom:20px}
+.bx-h{font:700 26px/1.2 "Noto Serif",serif;display:flex;gap:12px;align-items:baseline;margin-bottom:6px}
+.bx-h::before{content:"/";color:var(--acc);font-weight:400}
+.rank,.glist{list-style:none;margin:0;padding:0}
+.rank button{width:100%;display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px;align-items:center;padding:12px 0;border:0;border-bottom:1px dashed #3a3c41;background:none;text-align:left;cursor:pointer}
+.rank li:last-child button{border:0}
+.rank .n{width:36px;height:36px;border-radius:50%;background:#2c2e33;display:grid;place-items:center;font-weight:700;font-size:14px;font-variant-numeric:tabular-nums}
+.rank li:nth-child(-n+3) .n{background:var(--acc2);color:#fff}
+.rank b{font:italic 700 15px/1.3 "Noto Serif",serif;display:block}
+.rank small{color:var(--mut);font-size:13px}
+.glist button{width:100%;min-height:44px;display:flex;justify-content:space-between;align-items:center;gap:10px;border:0;border-bottom:1px dashed #3a3c41;background:none;cursor:pointer;text-align:left;font-weight:600;padding:0}
+.glist li:last-child button{border:0}
+.glist button span:last-child{color:var(--mut);font-variant-numeric:tabular-nums}
+.glist button:hover span:first-child{color:var(--acc)}
+.stt{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:6px 0 10px}
+.stt button{border:1px solid var(--line);background:var(--pan);border-radius:8px;padding:8px 10px;text-align:left;cursor:pointer;color:var(--mut);font-size:13px}
+.stt b{display:block;color:var(--ink);font-size:22px;font-variant-numeric:tabular-nums}
+.crumb{scroll-margin-top:70px;background:var(--deep);border-radius:6px;padding:12px 16px;font-size:14px;color:var(--mut);margin:22px 0 14px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.crumb button{color:var(--acc);border:0;background:none;cursor:pointer;font-weight:700;padding:0;font-size:14px}
+.fbar{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-bottom:18px}
+.fbar select,.in{width:100%;height:44px;border-radius:6px;border:1px solid var(--line);background:var(--pan);color:var(--ink);padding:0 8px;font-size:15px}
+.fbar select.on{border-color:var(--acc);color:#fff;background:#1d2a20}
+textarea.in{height:auto;padding:10px;font-size:13.5px;font-family:Consolas,monospace;background:var(--deep)}
+.rhead{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.rhead h1{font-size:28px}
+.rhead h1 span{color:var(--mut);font-weight:400}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:24px 16px}
+.pages{display:flex;justify-content:center;gap:6px;margin:28px 0 36px;flex-wrap:wrap}
+.pages button{min-width:44px;height:44px;border-radius:6px;border:1px solid var(--line);background:var(--pan);font-weight:700;cursor:pointer;font-variant-numeric:tabular-nums}
+.pages button[aria-current=true]{background:var(--acc);border-color:var(--acc);color:#04170a}
+.pages button:disabled{opacity:.35;cursor:default}
+.pages .dots{align-self:center;color:var(--mut);padding:0 4px}
+.empty{grid-column:1/-1;padding:44px 20px;text-align:center;border:2px dashed var(--line);border-radius:10px}
+.empty p{margin:0 0 12px}
+footer{background:var(--deep);margin-top:20px}
+.ft{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px;padding-top:30px;padding-bottom:24px}
+.ft h2{font:400 22px "Noto Serif",serif;display:flex;gap:10px;margin-bottom:10px}
+.ft h2::before{content:"/";color:var(--acc)}
+.ft p,.ft li{color:var(--mut);font-size:14px;margin:0 0 6px}
+.ft ul{margin:0;padding-left:18px}
+.ft-b{border-top:1px solid #2b2d31;padding-top:14px;padding-bottom:20px;color:var(--mut);font-size:13px}
+dialog{border:0;padding:0;background:var(--pan);color:var(--ink)}
+dialog::backdrop{background:rgb(0 0 0 / .7)}
+dialog.dr{margin:0 0 0 auto;width:min(560px,100%);height:100%;max-height:100%;max-width:100%}
+dialog.md{width:min(660px,calc(100% - 24px));max-height:calc(100% - 24px);border-radius:12px;border:1px solid var(--line)}
+.dh{background:var(--deep);padding:14px 16px 14px 20px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;position:sticky;top:0;z-index:3;border-bottom:2px solid var(--acc)}
+.dh h2{font-size:26px}
+.dh p{margin:2px 0 0;color:var(--mut);font-size:14px}
+.x{width:44px;height:44px;border-radius:8px;border:1px solid var(--line);background:var(--pan);cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+.dban{position:relative;aspect-ratio:16/8;overflow:hidden}
+.dban .tags2{position:absolute;left:16px;bottom:14px;z-index:1}
+.db{padding:18px 20px 30px;display:grid;gap:22px}
+.db h3{font-size:22px;margin-bottom:10px}
+.info{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;margin:0;font-size:15px}
+.info dt{color:var(--mut)}
+.info dd{margin:0}
+.raw{font-size:13.5px;color:var(--mut);background:var(--deep);border-radius:8px;padding:8px 10px;margin:10px 0 0;overflow-wrap:anywhere}
+.note,.award{margin:10px 0 0;font-size:14px;line-height:1.45}
+.note{color:var(--warn)}
+.award b{background:var(--pop);color:var(--pop-ink);padding:0 5px;border-radius:3px}
+.sites{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+a.site{display:block;padding:11px 14px;border:1px solid var(--line);border-radius:8px;background:var(--pan2);color:var(--ink);text-decoration:none}
+a.site:hover{border-color:var(--acc)}
+a.site strong{display:flex;gap:8px;align-items:center;font-size:15px}
+a.site strong svg{color:var(--acc)}
+a.site small{display:block;color:var(--mut);font-size:13px;line-height:1.35;margin-top:3px}
+a.site.main{background:var(--acc2);border-color:var(--acc)}
+a.site.main strong svg{color:#fff}
+a.site.main small{color:#d7f2dc}
+.links{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:8px}
+.links li{display:flex;gap:8px;align-items:center;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--pan2)}
+.links a{flex:1;color:var(--ink);font-weight:600;text-decoration:none;overflow-wrap:anywhere}
+.links a small{display:block;color:var(--mut);font-size:13px;font-weight:400}
+.b{min-height:44px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:var(--pan2);color:var(--ink);font-weight:600;font-size:14px;display:inline-flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;white-space:nowrap}
+.b.pri{background:var(--acc);border-color:var(--acc);color:#04170a;font-weight:700}
+.b.sm{min-height:40px;padding:0 10px}
+.b.armed{background:var(--warn);border-color:var(--warn);color:#2a1400}
+.tg{min-height:44px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:var(--pan2);cursor:pointer;display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:600}
+.tg.seen[aria-pressed=true]{background:#fff;color:#111;border-color:#fff}
+.tg.fav[aria-pressed=true]{background:var(--pop);color:var(--pop-ink);border-color:var(--pop)}
+.tg.fav[aria-pressed=true] svg{fill:currentColor}
+.form{display:grid;gap:10px}
+.f2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+label.lb{display:grid;gap:4px;font-size:14px;color:var(--mut)}
+label.lb .in,label.lb select{color:var(--ink);font-size:16px}
+.row2{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.srow{display:flex;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
+.srow input{width:22px;height:22px;flex:none;accent-color:var(--acc)}
+.srow div{flex:1}
+.srow small{display:block;color:var(--mut);overflow-wrap:anywhere}
+.hint{font-size:13.5px;color:var(--mut);margin:0}
+.err{color:var(--warn);font-weight:600}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#fff;color:#111;padding:10px 16px;border-radius:10px;font-size:14px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .2s;z-index:20;max-width:calc(100% - 32px)}
+#toast.on{opacity:1}
+@media(prefers-reduced-motion:reduce){.slide,.art{transition:none}}
+@media(max-width:1000px){.home{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){.hd-in{grid-template-columns:minmax(0,1fr) auto}.srch{grid-column:1/-1;grid-row:2;max-width:none}.acts .ib span{display:none}.acts .ib{width:44px;padding:0}.ft{grid-template-columns:minmax(0,1fr)}.track{padding:6px 6%;gap:10px}.slide{flex-basis:88%;aspect-ratio:4/3}.hnav{display:none}.fbar{grid-template-columns:repeat(2,minmax(0,1fr))}.mg{grid-template-columns:minmax(0,1fr);right:16px}}
+@media(max-width:600px){.f2{grid-template-columns:minmax(0,1fr)}.pgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 12px}.strip{grid-auto-columns:minmax(140px,44%)}.sh h2{font-size:21px}.sh .arr{display:none}.logo b{font-size:23px}.dh h2{font-size:22px}}
+</style>
+</head>
+<body>
+<header class="hd">
+  <div class="w hd-in">
+    <button class="logo" type="button" data-nav="home" aria-label="Về trang chủ">
+      <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="20" cy="24" r="17" fill="#2a2c30" stroke="#2db24a" stroke-width="3"/><circle cx="20" cy="15" r="4" fill="#2db24a"/><circle cx="20" cy="33" r="4" fill="#2db24a"/><circle cx="11" cy="24" r="4" fill="#2db24a"/><circle cx="29" cy="24" r="4" fill="#2db24a"/><circle cx="20" cy="24" r="2" fill="#ededed"/><path d="M34 34l11 9" stroke="#ffc21a" stroke-width="4" stroke-linecap="round"/><circle cx="33" cy="33" r="7" fill="none" stroke="#ffc21a" stroke-width="3"/></svg>
+      <span><b>Lọc Phim</b><small>Kho phim của anh Hải</small></span>
+    </button>
+    <form class="srch" id="f-q" role="search">
+      <input id="q" type="search" placeholder="Tìm tên phim..." autocomplete="off" aria-label="Tìm phim">
+      <button type="submit">Tìm kiếm</button>
+    </form>
+    <div class="acts">
+      <button class="ib g" id="btn-add" type="button" aria-label="Thêm phim"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span>Thêm phim</span></button>
+      <button class="ib" id="btn-set" type="button" aria-label="Nguồn tìm và sao lưu"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg><span>Nguồn tìm &amp; sao lưu</span></button>
+    </div>
+  </div>
+</header>
+<nav class="nv" aria-label="Menu chính">
+  <div class="w nv-in" id="nav"></div>
+  <div class="mg" id="menu-g" hidden></div>
+</nav>
+
+<main id="v-home">
+  <section class="hero" aria-label="Phim nổi bật">
+    <div class="hero-w">
+      <div class="track" id="hero" tabindex="0" aria-label="Phim nổi bật, dùng phím mũi tên để chuyển"></div>
+      <button class="hnav hprev" type="button" data-act="hero" data-dir="-1" aria-label="Phim trước"><svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <button class="hnav hnext" type="button" data-act="hero" data-dir="1" aria-label="Phim sau"><svg class="i" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+    </div>
+    <div class="pager" id="hero-pg"></div>
+  </section>
+  <div class="w home">
+    <div id="rows"></div>
+    <aside>
+      <section class="box"><h2 class="bx-h">Xếp hạng</h2><p class="hint">10 phim đứng đầu danh sách hành động của anh</p><ol class="rank" id="rank"></ol></section>
+      <section class="box"><h2 class="bx-h">Thể loại</h2><ul class="glist" id="side-g"></ul></section>
+      <section class="box"><h2 class="bx-h">Của anh</h2><div class="stt" id="stats"></div></section>
+    </aside>
+  </div>
+</main>
+
+<main id="v-all" class="w" hidden>
+  <div class="crumb" id="crumb"></div>
+  <div class="fbar" id="fbar">
+    <select id="f-ds" aria-label="Danh sách"></select>
+    <select id="f-g" aria-label="Thể loại"></select>
+    <select id="f-sub" aria-label="Nhóm con"></select>
+    <select id="f-nuoc" aria-label="Quốc gia"></select>
+    <select id="f-nam" aria-label="Năm"></select>
+    <select id="f-ht" aria-label="Hình thức"></select>
+    <select id="f-tt" aria-label="Đánh dấu"></select>
+    <select id="f-sort" aria-label="Sắp xếp">
+      <option value="rank">Xếp theo danh sách</option>
+      <option value="new">Mới nhất trước</option>
+      <option value="old">Cũ nhất trước</option>
+      <option value="az">Tên A đến Z</option>
+    </select>
+    <button class="ib" id="btn-clear" type="button">Xoá lọc</button>
+  </div>
+  <div class="rhead"><h1 id="rcount"></h1></div>
+  <div class="pgrid" id="grid"></div>
+  <nav class="pages" id="pages" aria-label="Trang"></nav>
+</main>
+
+<footer>
+  <div class="w ft">
+    <section><h2>Lọc Phim</h2><p>Kho 130 phim từ 4 danh sách của anh Hải, chia 9 thể loại. App không chứa phim và không có quảng cáo: nút tìm link chỉ mở trang tìm kiếm của các trang xem phim.</p></section>
+    <section><h2>Hướng dẫn</h2><ul><li>Gõ tên phim không cần dấu, phím / để tìm nhanh.</li><li>Bấm poster để xem chi tiết và tìm link.</li><li>Ngôi sao trên poster để đánh dấu yêu thích.</li></ul></section>
+    <section><h2>Dữ liệu</h2><p>Năm của danh sách xã hội đen do Claude bổ sung. Dòng chữ cam trong chi tiết phim là chỗ file gốc ghi sai năm, bị trùng hoặc xếp nhầm nhóm.</p><p>Đánh dấu và link nằm trong trình duyệt này; chuyển máy qua "Nguồn tìm &amp; sao lưu".</p></section>
+  </div>
+  <div class="w ft-b">Lọc Phim Hoàng Hải v1.1.0</div>
+</footer>
+
+<dialog class="dr" id="dlg-film" aria-label="Chi tiết phim"></dialog>
+<dialog class="md" id="dlg-set" aria-label="Nguồn tìm và sao lưu"></dialog>
+<dialog class="md" id="dlg-add" aria-label="Thêm phim"></dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+<script>
+{
+const DATA=[{"id":"d1-01","ds":1,"r":1,"vi":"Chúa tể của những chiếc nhẫn","en":"The Lord of the Rings","y":"2001–2003","y1":2001,"y2":2003,"g":"st","sub":"Giả tưởng sử thi","nuoc":"Mỹ","ht":"Loạt phim","note":"","award":"","s":"","raw":"1. Chúa Tể Của Những Chiếc Nhẫn - The Lord of the Rings (2001 & 2002 & 2003)"},{"id":"d1-02","ds":1,"r":2,"vi":"Kỵ sĩ bóng đêm","en":"The Dark Knight Trilogy","y":"2005–2012","y1":2005,"y2":2012,"g":"sah","sub":"DC","nuoc":"Mỹ","ht":"Loạt phim","note":"","award":"","s":"The Dark Knight","raw":"2. Kỵ sĩ bóng đêm - The Dark Knight Trilogy (2005 & 2008 & 2012)"},{"id":"d1-03","ds":1,"r":3,"vi":"Người tốt, kẻ xấu và tên vô lại","en":"The Good, the Bad and the Ugly","y":"1966","y1":1966,"y2":1966,"g":"sm","sub":"Cao bồi viễn Tây","nuoc":"Ý","ht":"Phim lẻ","note":"","award":"","s":"","raw":"3. Người tốt, kẻ xấu và tên vô lại - The Good, the Bad and the Ugly (1966)"},{"id":"d1-04","ds":1,"r":4,"vi":"Kẻ đánh cắp giấc mơ","en":"Inception","y":"2010","y1":2010,"y2":2010,"g":"kh","sub":"Máy móc, thực tại, giấc mơ","nuoc":"Mỹ","ht":"Phim lẻ","note":"","award":"","s":"","raw":"4. Kẻ đánh cắp giấc mơ - Inception (2010)"},{"id":"d1-05","ds":1,"r":5,"vi":"Ma trận","en":"The Matrix","y":"1999–2003","y1":1999,"y2":2003,"g":"kh","sub":"Máy móc, thực tại, giấc mơ","nuoc":"Mỹ","ht":"Loạt phim","note":"","award":"","s":"","raw":"5. Ma Trận - The Matrix (1999-2003)"},{"id":"d1-06","ds":1,"r":6,"vi":"Chiến tranh giữa các vì sao","en":"Star Wars","y":"1977–2019","y1":1977,"y2":2019,"g":"kh","sub":"Không gian","nuoc":"Mỹ","ht":"Loạt phim","note":"","award":"","s":"","raw":"6. Chiến tranh giữa các vì sao – Series Star Wars (1977-2019)"},{"id":"d1-07","ds":1,"r":7,"vi":"Người Nhện: Vũ trụ Nhện","en":"Spider-Man: Spider-Verse","y":"2018 & 2023","y1":2018,"y2":2023,"g":"sah","sub":"Hoạt hình siêu anh hùng","nuoc":"Mỹ","ht":"Loạt phim","note":"Phần 2023 trùng với mục số 2 của danh sách \"35 phim nên xem\".","award":"","s":"Spider-Man Into the Spider-Verse","raw":"7. Người Nhện: Vũ Trụ Nhện - Spider-Man: Spider-Verse (2018 & 2023)"},{"id":"d1-08","ds":1,"r":8,"vi":"Kẻ hủy diệt 2: Ngày phán xét","en":"Terminator 2: Judgment Day","y":"1991","y1":1991,"y2":1991,"g":"kh","sub":"Máy móc, thực tại, giấc mơ","nuoc":"Mỹ","ht":"Phim lẻ","note":"","award":"","s":"","raw":"8. Kẻ hủy diệt 2: Ngày phán xét - Terminator 2: Judgment Day (1991)"},{"id":"d1-09","ds":1,"r":9,"vi":"7 võ sĩ đạo","en":"Seven Samurai","y":"1954","y1":1954,"y2":1954,"g":"sm","sub":"Samurai Nhật Bản","nuoc":"Nhật Bản","ht":"Phim lẻ","note":"","award":"","s":"","raw":"9. 7 Võ sĩ đạo - Seven Samurai (1954)"},{"id":"d1-10","ds":1,"r":10,"vi":"Seppuku","en":"Harakiri","y":"1962","y1":1962,"y2":1962,"g":"sm","sub":"Samurai Nhật Bản","nuoc":"Nhật Bản","ht":"Phim lẻ","note":"Tên quốc tế là Harakiri.","award":"","s":"","raw":"10. Seppuku (1962)"},{"id":"d1-11","ds":1,"r":11,"vi":"Võ sĩ giác đấu","en":"Gladiator","y":"2000","y1":2000,"y2":2000,"g":"st","sub":"Sử thi lịch sử","nuoc":"Mỹ","ht":"Phim lẻ","note":"","award":"","s":"","raw":"11. Võ sĩ giác đấu - Gladiator (2000)"},{"id":"d1-12","ds":1,"r":12,"vi":"Sát thủ chuyên nghiệp","en":"Léon: The Professional","y":"1994","y1":1994,"y2":1994,"g":"hd","sub":"Sát thủ & báo thù","nuoc":"Pháp","ht":"Phim lẻ","note":"","award":"","s":"","raw":"12. Sát thủ chuyên nghiệp - Léon: The Professional (1994)"},{"id":"d1-13","ds":1,"r":13,"vi":"Indiana Jones và chiếc rương thánh tích","en":"Raiders of the Lost Ark","y":"1981","y1":1981,"y2":1981,"g":"st","sub":"Phiêu lưu","nuoc":"Mỹ","ht":"Phim lẻ","note":"","award":"","s":"","raw":"13. Indiana Jones và Chiếc rương thánh tích - Raiders of the Lost Ark (1981)"},{"id":"d1-14","ds":1,"r":14,"vi":"Biệt đội siêu anh hùng","en":"Avengers","y":"2012–2019","y1":2012,"y2":2019,"g":"sah","sub":"Marvel","nuoc":"Mỹ","ht":"Loạt phim","note":"File gốc chỉ ghi năm 2019 (Endgame) dù là cả loạt phim.","award":"","s":"","raw":"14. Biệt Đội Siêu Anh Hùng - Series Avengers (2019)"},{"id":"d1-15","ds":1,"r":15,"vi":"Quái vật không gian 2","en":"Aliens","y":"1986","y1":1986,"y2":1986,"g":"kh","sub":"Không gian","nuoc":"Mỹ","ht":"Phim lẻ","note":"","award":"","s":"","raw":"15. Quái Vật Không Gian 2 - Aliens (1986)"},{"id":"d1-16","ds":1,"r":16,"vi":"Báo thù","en":"Oldboy","y":"2003","y1":2003,"y2":2003,"g":"hd","sub":"Sát thủ & báo thù","nuoc":"Hàn Quốc","ht":"Phim lẻ","note":"","award":"","s":"","raw":"16. Báo thù - Oldboy (2003)"},{"id":"d1-17","ds":1,"r":17,"vi":"Đô vật","en":"Dangal","y":"2016","y1":2016,"y2":2016,"g":"ck","sub":"Tiểu sử, lịch sử","nuoc":"Ấn Độ","ht":"Phim lẻ","note":"Phim thể thao dựa trên chuyện thật, không phải phim hành động.","award":"","s":"","raw":"17. Đô vật - Dangal (2016)"},{"id":"d1-18","ds":1,"r":18,"vi":"Đương đầu với thử thách","en":"Die Hard","y":"1988","y1":1988,"y2":1988,"g":"hd","sub":"Đánh đấm, cháy nổ, đua xe","nuoc":"Mỹ","ht":"Phim lẻ","note":"","award":"","s":"","raw":"18. Đương đầu với thử thách - Die Hard (1988)"},{"id":"d1-19","ds":1,"r":19,"vi":"Cô dâu báo thù","en":"Kill Bill","y":"2003 & 2004","y1":2003,"y2":2004,"g":"hd","sub":"Sát thủ & báo thù","nuoc":"Mỹ","ht":"Loạt phim","note":"","award":"","s":"","raw":"19. Cô dâu báo thù - Kill Bill (2003 & 2004)"},{"id":"d1-20","ds":1,"r":20,"vi":"Ngọn núi 2","en":"The Mountain II","y":"2016","y1":2016,"y2":2016,"g":"hd","sub":"Quân sự, đặc nhiệm, ma túy","nuoc":"Thổ Nhĩ Kỳ","ht":"Phim lẻ","note":"","award":"","s":"Dag II 2016","raw":"20. Ngọn Núi 2 - The Mountain II (2016)"},{"id":"d1-21","ds":1,"r":21,"vi":"Sử thi Baahubali 2: Hồi kết","en":"Baahubali 2: The Conclusion","y":"2017","y1":2017,"y2":2017,"g":"st","sub":"Sử thi lịch sử","nuoc":"Ấn Độ","ht":"Phim lẻ","note":"","award":"","s":"","raw":"21. Sử thi Baahubali 2: Hồi kết - Baahubali 2: The Conclusion (2017)"},{"id":"d1-22","ds":1,"r":22,"vi":"","en":"Spider-Man: Homecoming, Far From Home, No Way Home","y":"2017–2021","y1":2017,"y2":2021,"g":"sah","sub":"Marvel","nuoc":"Mỹ","ht":"Loạt phim","note":"","award":"","s":"Spider-Man Homecoming","raw":"22. Spider-Man: Homecoming (2017) & Far from Home (2019) & No Way Home (2021)"},{"id":"d1-23","ds":1,"r":23,"vi":"","en":"Mad Max: Fury Road","y":"2015","y1":2015,"y2":2015,"g":"kh","sub":"Hậu tận thế","nuoc":"Úc","ht":"Phim lẻ","note":"","award":"","s":"","raw":"23. Mad Max: Fury Road (2015)"},{"id":"d1-24","ds":1,"r":24,"vi":"Bí kíp luyện rồng","en":"How to Train Your Dragon","y":"2010 & 2014","y1":2010,"y2":2014,"g":"ht","sub":"Hoạt hình","nuoc":"Mỹ","ht":"Loạt phim","note":"","award":"","s":"","raw":"24. Bí kíp luyện rồng - How to Train Your Dragon (2010 & 2014)"},{"id":"d1-25","ds":1,"r":25,"vi":"Người về từ cõi chết","en":"The Revenant","y":"2015","y1":2015,"y2":2015,"g":"st","sub":"Sử thi lịch sử","nuoc":"Mỹ","ht":"Phim lẻ","note":"","award":"","s":"","raw":"25. Người về từ cõi chết - The Revenant (2015)"},{"id":"d1-26","ds":1,"r":26,"vi":"Vệ binh dải ngân hà","en":"Guardians of the Galaxy","y":"2014","y1":2014,"y2":2014,"g":"sah","sub":"Marvel","nuoc":"Mỹ","ht":"Phim lẻ","note":"","award":"","s":"","raw":"26. Vệ binh dải ngân hà - Guardians of the Galaxy (2014)"},{"id":"d1-27","ds":1,"r":27,"vi":"","en":"James Bond (thời Daniel Craig)","y":"2006–2021","y1":2006,"y2":2021,"g":"hd","sub":"Điệp viên","nuoc":"Anh","ht":"Loạt phim","note":"","award":"","s":"James Bond Daniel Craig","raw":"27. James Bond (2006-2021)"},{"id":"d1-28","ds":1,"r":28,"vi":"","en":"Bourne","y":"2002–2016","y1":2002,"y2":2016,"g":"hd","sub":"Điệp viên","nuoc":"Mỹ","ht":"Loạt phim","note":"","award":"","s":"The Bourne Identity","raw":"28. Series Bourne (2002-2016)"},{"id":"d1-29","ds":1,"r":29,"vi":"Biệt đội tinh nhuệ","en":"Elite Squad","y":"2007","y1":2007,"y2":2007,"g":"hd","sub":"Quân sự, đặc nhiệm, ma túy","nuoc":"Brazil","ht":"Phim lẻ","note":"","award":"","s":"","raw":"29. Biệt đội tinh nhuệ - Elite Squad (2007)"},{"id":"d1-30","ds":1,"r":30,"vi":"Thế thân","en":"Avatar","y":"2009 & 2022","y1":2009,"y2":2022,"g":"kh","sub":"Không gian","nuoc":"Mỹ","ht":"Loạt phim","note":"File gốc ghi 2002, đúng là 2022 (phần 2).","award":"","s":"","raw":"30. Thế thân - Series Avatar (2009 & 2002)"},{"id":"d1-31","ds":1,"r":31,"vi":"","en":"Iron Man","y":"2008","y1":2008,"y2":2008,"g":"sah","sub":"Marvel","nuoc":"Mỹ","ht":"Phim lẻ","note":"","award":"","s":"","raw":"31. Iron Man (2008)"},{"id":"d1-32","ds":1,"r":32,"vi":"","en":"X-Men: Days of Future Past","y":"2014","y1":2014,"y2":2014,"g":"sah","sub":"Marvel","nuoc":"Mỹ","ht":"Phim lẻ","note":"","award":"","s":"","raw":"32. X-Men: Days of Future Past (2014)"},{"id":"d1-33","ds":1,"r":33,"vi":"","en":"Star Trek","y":"2009 & 2013","y1":2009,"y2":2013,"g":"kh","sub":"Không gian","nuoc":"Mỹ","ht":"Loạt phim","note":"","award":"","s":"","raw":"33. Star Trek (2009 & 2013)"},{"id":"d1-34","ds":1,"r":34,"vi":"Ngọa hổ tàng long","en":"Crouching Tiger, Hidden Dragon","y":"2000","y1":2000,"y2":2000,"g":"sm","sub":"Võ hiệp Hoa ngữ","nuoc":"Hoa ngữ","ht":"Phim lẻ","note":"","award":"","s":"","raw":"34. Ngọa hổ tàng long - Crouching Tiger, Hidden Dragon (2000)"},{"id":"d1-35","ds":1,"r":35,"vi":"","en":"Captain America: Civil War","y":"2016","y1":2016,"y2":2016,"g":"sah","sub":"Marvel","nuoc":"Mỹ","ht":"Phim lẻ","note":"","award":"","s":"","raw":"35. Captain America: Civil War (2016)"},{"id":"d1-36","ds":1,"r":36,"vi":"Đế chế Maya","en":"Apocalypto","y":"2006","y1":2006,"y2":2006,"g":"st","sub":"Sử thi lịch sử","nuoc":"Mỹ","ht":"Phim lẻ","note":"","award":"","s":"","raw":"36. Đế Chế Maya - Apocalypto (2006)"},{"id":"d1-37","ds":1,"r":37,"vi":"","en":"Mission: Impossible","y":"1996–2003","y1":1996,"y2":2003,"g":"hd","sub":"Điệp viên","nuoc":"Mỹ","ht":"Loạt phim","note":"Khoảng 1996–2003 chỉ có 2 phần; có lẽ file gốc định ghi 1996–2023.","award":"","s":"","raw":"37. Mission: Impossible (1996-2003)"},{"id":"d1-38","ds":1,"r":38,"vi":"","en":"John Wick","y":"2014–2023","y1":2014,"y2":2023,"g":"hd","sub":"Sát thủ & báo thù","nuoc":"Mỹ","ht":"Loạt phim","note":"Phần 4 (2023) trùng với mục số 12 của danh sách \"35 phim nên xem\".","award":"","s":"","raw":"38. John Wick (2014 & 2017 & 2019 & 2023)"},{"id":"d1-39","ds":1,"r":39,"vi":"Cưỡng đoạt","en":"Taken","y":"2008–2014","y1":2008,"y2":2014,"g":"hd","sub":"Sát thủ & báo thù","nuoc":"Pháp","ht":"Loạt phim","note":"","award":"","s":"","raw":"39. Cưỡng Đoạt - Series Taken (2008 & 2012 & 2014)"},{"id":"d1-40","ds":1,"r":40,"vi":"Ranh giới","en":"Sicario","y":"2015 & 2018","y1":2015,"y2":2018,"g":"hd","sub":"Quân sự, đặc nhiệm, ma túy","nuoc":"Mỹ","ht":"Loạt phim","note":"","award":"","s":"","raw":"40. Ranh giới - Sicario (2015 & 2018)"},{"id":"d1-41","ds":1,"r":41,"vi":"","en":"Kung Fu Panda","y":"2008–2024","y1":2008,"y2":2024,"g":"ht","sub":"Hoạt hình","nuoc":"Mỹ","ht":"Loạt phim","note":"File gốc ghi phần 4 năm 2023, đúng là 2024.","award":"","s":"","raw":"41. Kung Fu Panda (2008 & 2011 & 2016 & 2023)"},{"id":"d1-42","ds":1,"r":42,"vi":"","en":"Rise of the Planet of the Apes","y":"2011–2017","y1":2011,"y2":2017,"g":"kh","sub":"Hậu tận thế","nuoc":"Mỹ","ht":"Loạt phim","note":"","award":"","s":"","raw":"42. Rise of the Planet of the Apes (2011 & 2014 & 2017)"},{"id":"d1-43","ds":1,"r":43,"vi":"Đột kích: Chuộc tội","en":"The Raid: Redemption","y":"2011","y1":2011,"y2":2011,"g":"hd","sub":"Đánh đấm, cháy nổ, đua xe","nuoc":"Indonesia","ht":"Phim lẻ","note":"","award":"","s":"","raw":"43. Đột Kích: Chuộc Tội - The Raid: Redemption (2011)"},{"id":"d1-44","ds":1,"r":44,"vi":"","en":"Incredibles 2","y":"2018","y1":2018,"y2":2018,"g":"sah","sub":"Hoạt hình siêu anh hùng","nuoc":"Mỹ","ht":"Phim lẻ","note":"","award":"","s":"","raw":"44. Incredibles 2 (2018)"},{"id":"d1-45","ds":1,"r":45,"vi":"","en":"Spider-Man (bộ ba Sam Raimi)","y":"2002–2007","y1":2002,"y2":2007,"g":"sah","sub":"Marvel","nuoc":"Mỹ","ht":"Loạt phim","note":"","award":"","s":"Spider-Man 2002","raw":"45. Series Spider-Man (2002 & 2004 & 2007)"},{"id":"d1-46","ds":1,"r":46,"vi":"","en":"Doctor Strange","y":"2016","y1":2016,"y2":2016,"g":"sah","sub":"Marvel","nuoc":"Mỹ","ht":"Phim lẻ","note":"","award":"","s":"","raw":"46. Doctor Strange (2016)"},{"id":"d1-47","ds":1,"r":47,"vi":"Thập diện mai phục","en":"House of Flying Daggers","y":"2004","y1":2004,"y2":2004,"g":"sm","sub":"Võ hiệp Hoa ngữ","nuoc":"Hoa ngữ","ht":"Phim lẻ","note":"","award":"","s":"","raw":"47. Thập diện mai phục - House of Flying Daggers (2004)"},{"id":"d1-48","ds":1,"r":48,"vi":"13 sát thủ","en":"13 Assassins","y":"2010","y1":2010,"y2":2010,"g":"sm","sub":"Samurai Nhật Bản","nuoc":"Nhật Bản","ht":"Phim lẻ","note":"","award":"","s":"","raw":"48. 13 Sát Thủ - 13 Assassins (2010)"},{"id":"d1-49","ds":1,"r":49,"vi":"Quá nhanh quá nguy hiểm","en":"Fast & Furious","y":"2001–2023","y1":2001,"y2":2023,"g":"hd","sub":"Đánh đấm, cháy nổ, đua xe","nuoc":"Mỹ","ht":"Loạt phim","note":"","award":"","s":"","raw":"49. Quá nhanh quá nguy hiểm - Series Fast & Furious (2001-2023)"},{"id":"d1-50","ds":1,"r":50,"vi":"Lật mặt","en":"Face/Off","y":"1997","y1":1997,"y2":1997,"g":"hd","sub":"Đánh đấm, cháy nổ, đua xe","nuoc":"Mỹ","ht":"Phim lẻ","note":"","award":"","s":"","raw":"50. Lật mặt - Face/Off (1997)"},{"id":"d1-51","ds":1,"r":51,"vi":"","en":"Black Panther","y":"2018","y1":2018,"y2":2018,"g":"sah","sub":"Marvel","nuoc":"Mỹ","ht":"Phim lẻ","note":"","award":"","s":"","raw":"51. Black Panther (2018)"},{"id":"d1-52","ds":1,"r":52,"vi":"","en":"Wonder Woman","y":"2017","y1":2017,"y2":2017,"g":"sah","sub":"DC","nuoc":"Mỹ","ht":"Phim lẻ","note":"","award":"","s":"","raw":"52. Wonder Woman (2017)"},{"id":"d1-53","ds":1,"r":53,"vi":"Tyler Rake: Nhiệm vụ giải cứu","en":"Extraction","y":"2020 & 2023","y1":2020,"y2":2023,"g":"hd","sub":"Đánh đấm, cháy nổ, đua xe","nuoc":"Mỹ","ht":"Loạt phim","note":"","award":"","s":"","raw":"53. Tyler Rake: Nhiệm Vụ Giải Cứu - Extraction (2020 & 2023)"},{"id":"d1-54","ds":1,"r":54,"vi":"Người vận chuyển","en":"The Transporter","y":"2002–2008","y1":2002,"y2":2008,"g":"hd","sub":"Đánh đấm, cháy nổ, đua xe","nuoc":"Pháp","ht":"Loạt phim","note":"","award":"","s":"","raw":"54. Người vận chuyển - Series The Transporter (2002-2008)"},{"id":"d1-55","ds":1,"r":55,"vi":"Biệt đội đánh thuê","en":"The Expendables","y":"2010–2014","y1":2010,"y2":2014,"g":"hd","sub":"Đánh đấm, cháy nổ, đua xe","nuoc":"Mỹ","ht":"Loạt phim","note":"","award":"","s":"","raw":"55. Biệt đội đánh thuê - Series The Expendables (2010 & 2012 & 2014)"},{"id":"d2-01","ds":2,"r":1,"vi":"","en":"12th Fail","y":"2023","y1":2023,"y2":2023,"g":"ck","sub":"Tiểu sử, lịch sử","nuoc":"Ấn Độ","ht":"Phim lẻ","note":"","award":"","s":"","raw":"1. 12th Fail (2023)"},{"id":"d2-02","ds":2,"r":2,"vi":"Người Nhện: Du hành vũ trụ Nhện","en":"Spider-Man: Across the Spider-Verse","y":"2023","y1":2023,"y2":2023,"g":"sah","sub":"Hoạt hình siêu anh hùng","nuoc":"Mỹ","ht":"Phim lẻ","note":"Trùng với mục số 7 của danh sách \"55 phim hành động\".","award":"","s":"","raw":"2. Người Nhện: Du hành vũ trụ nhện - Spider-Man: Across the Spider-Verse (2023)"},{"id":"d2-03","ds":2,"r":3,"vi":"","en":"Oppenheimer","y":"2023","y1":2023,"y2":2023,"g":"ck","sub":"Tiểu sử, lịch sử","nuoc":"Mỹ","ht":"Phim lẻ","note":"","award":"Oscar Phim hay nhất","s":"","raw":"3. Oppenheimer (2023)"},{"id":"d2-04","ds":2,"r":4,"vi":"","en":"Poor Things","y":"2023","y1":2023,"y2":2023,"g":"ck","sub":"Nghệ thuật, phong cách lạ","nuoc":"Anh","ht":"Phim lẻ","note":"","award":"Oscar Nữ chính (Emma Stone)","s":"","raw":"4. Poor Things (2023)"},{"id":"d2-05","ds":2,"r":5,"vi":"","en":"All of Us Strangers","y":"2023","y1":2023,"y2":2023,"g":"ck","sub":"Tình cảm, tâm lý","nuoc":"Anh","ht":"Phim lẻ","note":"","award":"","s":"","raw":"5. All of Us Strangers (2023)"},{"id":"d2-06","ds":2,"r":6,"vi":"Muôn kiếp nhân duyên","en":"Past Lives","y":"2023","y1":2023,"y2":2023,"g":"ck","sub":"Tình cảm, tâm lý","nuoc":"Mỹ","ht":"Phim lẻ","note":"","award":"","s":"","raw":"6. Muôn Kiếp Nhân Duyên - Past Lives (2023)"},{"id":"d2-07","ds":2,"r":7,"vi":"","en":"The Zone of Interest","y":"2023","y1":2023,"y2":2023,"g":"ck","sub":"Tiểu sử, lịch sử","nuoc":"Anh","ht":"Phim lẻ","note":"","award":"Oscar Phim quốc tế","s":"","raw":"7. The Zone of Interest (2023"},{"id":"d2-08","ds":2,"r":8,"vi":"Vệ binh dải ngân hà 3","en":"Guardians of the Galaxy Vol. 3","y":"2023","y1":2023,"y2":2023,"g":"sah","sub":"Marvel","nuoc":"Mỹ","ht":"Phim lẻ","note":"","award":"","s":"","raw":"8. Vệ binh dải Ngân Hà 3 - Guardians of the Galaxy Vol. 3 (2023)"},{"id":"d2-09","ds":2,"r":9,"vi":"","en":"Anatomy of a Fall","y":"2023","y1":2023,"y2":2023,"g":"ck","sub":"Giật gân","nuoc":"Pháp","ht":"Phim lẻ","note":"","award":"Cành cọ vàng Cannes","s":"","raw":"9. Anatomy of a Fall (2023)"},{"id":"d2-10","ds":2,"r":10,"vi":"","en":"Mission: Impossible – Dead Reckoning Part One","y":"2023","y1":2023,"y2":2023,"g":"hd","sub":"Điệp viên","nuoc":"Mỹ","ht":"Phim lẻ","note":"","award":"","s":"Mission Impossible Dead Reckoning","raw":"10. Mission: Impossible - Dead Reckoning Part One (2023)"},{"id":"d2-11","ds":2,"r":11,"vi":"Vầng trăng máu","en":"Killers of the Flower Moon","y":"2023","y1":2023,"y2":2023,"g":"ck","sub":"Tiểu sử, lịch sử","nuoc":"Mỹ","ht":"Phim lẻ","note":"","award":"","s":"","raw":"11. Vầng trăng máu - Killers of the Flower Moon (2023)"},{"id":"d2-12","ds":2,"r":12,"vi":"Sát thủ John Wick: Phần 4","en":"John Wick: Chapter 4","y":"2023","y1":2023,"y2":2023,"g":"hd","sub":"Sát thủ & báo thù","nuoc":"Mỹ","ht":"Phim lẻ","note":"Trùng với mục số 38 của danh sách \"55 phim hành động\".","award":"","s":"","raw":"12. Sát thủ John Wick: Phần 4 - John Wick: Chapter 4 (2023)"},{"id":"d2-13","ds":2,"r":13,"vi":"Thiếu niên và chim diệc","en":"The Boy and the Heron","y":"2023","y1":2023,"y2":2023,"g":"ht","sub":"Hoạt hình","nuoc":"Nhật Bản","ht":"Phim lẻ","note":"","award":"Oscar Phim hoạt hình","s":"","raw":"13. Thiếu niên và chim diệc - The Boy and the Heron (2023)"},{"id":"d2-14","ds":2,"r":14,"vi":"","en":"La Chimera","y":"2023","y1":2023,"y2":2023,"g":"ck","sub":"Nghệ thuật, phong cách lạ","nuoc":"Ý","ht":"Phim lẻ","note":"","award":"","s":"","raw":"14. La Chimera (2023)"},{"id":"d2-15","ds":2,"r":15,"vi":"","en":"The Taste of Things","y":"2023","y1":2023,"y2":2023,"g":"ck","sub":"Tình cảm, tâm lý","nuoc":"Pháp","ht":"Phim lẻ","note":"","award":"Đạo diễn xuất sắc Cannes (Trần Anh Hùng, đạo diễn gốc Việt)","s":"","raw":"15. The Taste of Things (2023)"},{"id":"d2-16","ds":2,"r":16,"vi":"Khế ước","en":"The Covenant","y":"2023","y1":2023,"y2":2023,"g":"hd","sub":"Quân sự, đặc nhiệm, ma túy","nuoc":"Mỹ","ht":"Phim lẻ","note":"","award":"","s":"Guy Ritchie's The Covenant","raw":"16. Khế ước - The Covenant (2023)"},{"id":"d2-17","ds":2,"r":17,"vi":"Tri kỷ","en":"Soulmate","y":"2023","y1":2023,"y2":2023,"g":"ck","sub":"Tình cảm, tâm lý","nuoc":"Hàn Quốc","ht":"Phim lẻ","note":"","award":"","s":"Soulmate 2023 Korean","raw":"17. Tri Kỷ - Soulmate (2023)"},{"id":"d2-18","ds":2,"r":18,"vi":"","en":"Are You There God? It's Me, Margaret.","y":"2023","y1":2023,"y2":2023,"g":"ck","sub":"Tình cảm, tâm lý","nuoc":"Mỹ","ht":"Phim lẻ","note":"","award":"","s":"","raw":"18. Are You There God? It's Me, Margaret. (2023)"},{"id":"d2-19","ds":2,"r":19,"vi":"","en":"Wonka","y":"2023","y1":2023,"y2":2023,"g":"ht","sub":"Gia đình, giải trí","nuoc":"Mỹ","ht":"Phim lẻ","note":"","award":"","s":"","raw":"19. Wonka (2023)"},{"id":"d2-20","ds":2,"r":20,"vi":"Mất tích","en":"Missing","y":"2023","y1":2023,"y2":2023,"g":"ck","sub":"Giật gân","nuoc":"Mỹ","ht":"Phim lẻ","note":"","award":"","s":"","raw":"20. Mất tích - Missing (2023)"},{"id":"d2-21","ds":2,"r":21,"vi":"Phim anh em Super Mario","en":"The Super Mario Bros. Movie","y":"2023","y1":2023,"y2":2023,"g":"ht","sub":"Hoạt hình","nuoc":"Mỹ","ht":"Phim lẻ","note":"","award":"","s":"","raw":"21. Phim anh em Super Mario - The Super Mario Bros. Movie (2023)"},{"id":"d2-22","ds":2,"r":22,"vi":"Xứ sở các nguyên tố","en":"Elemental","y":"2023","y1":2023,"y2":2023,"g":"ht","sub":"Hoạt hình","nuoc":"Mỹ","ht":"Phim lẻ","note":"","award":"","s":"","raw":"22. Xứ sở các nguyên tố - Elemental (2023)"},{"id":"d2-23","ds":2,"r":23,"vi":"","en":"A Thousand and One","y":"2023","y1":2023,"y2":2023,"g":"ck","sub":"Tình cảm, tâm lý","nuoc":"Mỹ","ht":"Phim lẻ","note":"","award":"","s":"","raw":"23. A Thousand and One (2023)"},{"id":"d2-24","ds":2,"r":24,"vi":"","en":"Barbie","y":"2023","y1":2023,"y2":2023,"g":"ht","sub":"Gia đình, giải trí","nuoc":"Mỹ","ht":"Phim lẻ","note":"","award":"","s":"","raw":"24. Barbie (2023)"},{"id":"d2-25","ds":2,"r":25,"vi":"","en":"May December","y":"2023","y1":2023,"y2":2023,"g":"ck","sub":"Tình cảm, tâm lý","nuoc":"Mỹ","ht":"Phim lẻ","note":"","award":"","s":"","raw":"25. May December (2023)"},{"id":"d2-26","ds":2,"r":26,"vi":"Đấu trường sinh tử: Khúc hát của chim ca và rắn độc","en":"The Hunger Games: The Ballad of Songbirds & Snakes","y":"2023","y1":2023,"y2":2023,"g":"kh","sub":"Hậu tận thế","nuoc":"Mỹ","ht":"Phim lẻ","note":"","award":"","s":"","raw":"26. Đấu trường sinh tử: Khúc hát của chim ca và rắn độc - The Hunger Games: The Ballad of Songbirds & Snakes (2023)"},{"id":"d2-27","ds":2,"r":27,"vi":"Thiện ác đối đầu 3","en":"The Equalizer 3","y":"2023","y1":2023,"y2":2023,"g":"hd","sub":"Sát thủ & báo thù","nuoc":"Mỹ","ht":"Phim lẻ","note":"","award":"","s":"","raw":"27. Thiện ác đối đầu 3 - The Equalizer 3 (2023)"},{"id":"d2-28","ds":2,"r":28,"vi":"Kẻ kiến tạo","en":"The Creator","y":"2023","y1":2023,"y2":2023,"g":"kh","sub":"Máy móc, thực tại, giấc mơ","nuoc":"Mỹ","ht":"Phim lẻ","note":"","award":"","s":"","raw":"28. Kẻ kiến tạo - The Creator (2023)"},{"id":"d2-29","ds":2,"r":29,"vi":"","en":"Passages","y":"2023","y1":2023,"y2":2023,"g":"ck","sub":"Tình cảm, tâm lý","nuoc":"Pháp","ht":"Phim lẻ","note":"","award":"","s":"","raw":"29. Passages (2023)"},{"id":"d2-30","ds":2,"r":30,"vi":"","en":"Beau Is Afraid","y":"2023","y1":2023,"y2":2023,"g":"ck","sub":"Nghệ thuật, phong cách lạ","nuoc":"Mỹ","ht":"Phim lẻ","note":"","award":"","s":"","raw":"30. Beau Is Afraid (2023)"},{"id":"d2-31","ds":2,"r":31,"vi":"","en":"Indiana Jones and the Dial of Destiny","y":"2023","y1":2023,"y2":2023,"g":"st","sub":"Phiêu lưu","nuoc":"Mỹ","ht":"Phim lẻ","note":"","award":"","s":"","raw":"31. Indiana Jones and the Dial of Destiny (2023)"},{"id":"d2-32","ds":2,"r":32,"vi":"","en":"Asteroid City","y":"2023","y1":2023,"y2":2023,"g":"ck","sub":"Nghệ thuật, phong cách lạ","nuoc":"Mỹ","ht":"Phim lẻ","note":"","award":"","s":"","raw":"32. Asteroid City (2023)"},{"id":"d2-33","ds":2,"r":33,"vi":"Phi vụ toàn sao","en":"Operation Fortune: Ruse de Guerre","y":"2023","y1":2023,"y2":2023,"g":"hd","sub":"Điệp viên","nuoc":"Anh","ht":"Phim lẻ","note":"","award":"","s":"","raw":"33. Phi vụ toàn sao - Operation Fortune: Ruse de Guerre (2023)"},{"id":"d2-34","ds":2,"r":34,"vi":"Aquaman và vương quốc thất lạc","en":"Aquaman and the Lost Kingdom","y":"2023","y1":2023,"y2":2023,"g":"sah","sub":"DC","nuoc":"Mỹ","ht":"Phim lẻ","note":"","award":"","s":"","raw":"34. Aquaman và vương quốc thất lạc - Aquaman and the Lost Kingdom (2023)"},{"id":"d2-35","ds":2,"r":35,"vi":"Transformers: Quái thú trỗi dậy","en":"Transformers: Rise of the Beasts","y":"2023","y1":2023,"y2":2023,"g":"kh","sub":"Máy móc, thực tại, giấc mơ","nuoc":"Mỹ","ht":"Phim lẻ","note":"","award":"","s":"","raw":"35. Transformers: Quái thú trỗi dậy - Transformers: Rise of the Beasts (2023)"},{"id":"d3-01","ds":3,"r":1,"vi":"Chuyện tình vượt thời gian","en":"Thousand Years of Love","y":"2006","y1":2006,"y2":2006,"g":"xk","sub":"Xuyên qua lại thời xưa","nuoc":"Hàn Quốc","ht":"Phim bộ","note":"","award":"","s":"","raw":"1. Chuyện tình vượt thời gian – Thousand Years Of Love (2006)"},{"id":"d3-02","ds":3,"r":2,"vi":"Thần y","en":"Faith","y":"2012","y1":2012,"y2":2012,"g":"xk","sub":"Xuyên qua lại thời xưa","nuoc":"Hàn Quốc","ht":"Phim bộ","note":"","award":"","s":"Faith 2012 Korean drama","raw":"2. Thần y – Faith (2012)"},{"id":"d3-03","ds":3,"r":3,"vi":"Danh y vượt thời gian","en":"Time Slip Dr. Jin","y":"2012","y1":2012,"y2":2012,"g":"xk","sub":"Xuyên qua lại thời xưa","nuoc":"Hàn Quốc","ht":"Phim bộ","note":"","award":"","s":"","raw":"3. Danh y vượt thời gian – Time Slip Dr. Jin (2012)"},{"id":"d3-04","ds":3,"r":4,"vi":"Người đàn ông của hoàng hậu In Hyun","en":"Queen In Hyun's Man","y":"2012","y1":2012,"y2":2012,"g":"xk","sub":"Xuyên qua lại thời xưa","nuoc":"Hàn Quốc","ht":"Phim bộ","note":"","award":"","s":"","raw":"4. Người đàn ông của hoàng hậu In Hyun – Queen In Hyun’s Man (2012)"},{"id":"d3-05","ds":3,"r":5,"vi":"Hoàng tử gác mái","en":"Rooftop Prince","y":"2012","y1":2012,"y2":2012,"g":"xk","sub":"Xuyên qua lại thời xưa","nuoc":"Hàn Quốc","ht":"Phim bộ","note":"","award":"","s":"","raw":"5. Hoàng tử gác mái – Rooftop Prince (2012)"},{"id":"d3-06","ds":3,"r":6,"vi":"9 lần ngược thời gian","en":"Nine: Nine Time Travels","y":"2013","y1":2013,"y2":2013,"g":"xk","sub":"Quay ngược thời gian","nuoc":"Hàn Quốc","ht":"Phim bộ","note":"","award":"","s":"","raw":"6. 9 lần ngược thời gian – Nine Times time Travel (2013)"},{"id":"d3-07","ds":3,"r":7,"vi":"14 ngày về quá khứ","en":"God's Gift: 14 Days","y":"2014","y1":2014,"y2":2014,"g":"xk","sub":"Quay ngược thời gian","nuoc":"Hàn Quốc","ht":"Phim bộ","note":"","award":"","s":"","raw":"7. 14 ngày về quá khứ – God’s Gift: 14 Days (2014)"},{"id":"d3-08","ds":3,"r":8,"vi":"Tình yêu bóng nước","en":"Splash Splash Love","y":"2015","y1":2015,"y2":2015,"g":"xk","sub":"Xuyên qua lại thời xưa","nuoc":"Hàn Quốc","ht":"Phim bộ","note":"","award":"","s":"","raw":"8. Tình yêu bóng nước – Splash Splash Love (2015)"},{"id":"d3-09","ds":3,"r":9,"vi":"Người tình ánh trăng","en":"Moon Lovers","y":"2016","y1":2016,"y2":2016,"g":"xk","sub":"Xuyên qua lại thời xưa","nuoc":"Hàn Quốc","ht":"Phim bộ","note":"","award":"","s":"Moon Lovers Scarlet Heart Ryeo","raw":"9. Người tình ánh trăng – Moon Lovers (2016)"},{"id":"d3-10","ds":3,"r":10,"vi":"Người dịch chuyển thời gian","en":"Time Renegades","y":"2016","y1":2016,"y2":2016,"g":"xk","sub":"Quay ngược thời gian","nuoc":"Hàn Quốc","ht":"Phim lẻ","note":"","award":"","s":"","raw":"10. Người dịch chuyển thời gian – Time Renegades (2016)"},{"id":"d3-11","ds":3,"r":11,"vi":"Hai thế giới","en":"W: Two Worlds","y":"2016","y1":2016,"y2":2016,"g":"xk","sub":"Thế giới song song","nuoc":"Hàn Quốc","ht":"Phim bộ","note":"Xuyên vào thế giới truyện tranh, không phải xuyên thời gian.","award":"","s":"","raw":"11. Hai thế giới – Two Worlds (2016)"},{"id":"d3-12","ds":3,"r":12,"vi":"Tín hiệu","en":"Signal","y":"2016","y1":2016,"y2":2016,"g":"xk","sub":"Quay ngược thời gian","nuoc":"Hàn Quốc","ht":"Phim bộ","note":"","award":"","s":"Signal Korean drama","raw":"12. Tín hiệu – Signal (2016)"},{"id":"d3-13","ds":3,"r":13,"vi":"Đường hầm","en":"Tunnel","y":"2017","y1":2017,"y2":2017,"g":"xk","sub":"Quay ngược thời gian","nuoc":"Hàn Quốc","ht":"Phim bộ","note":"","award":"","s":"Tunnel Korean drama","raw":"13. Đường hầm – Tunnel (2017)"},{"id":"d3-14","ds":3,"r":14,"vi":"Nhật ký ánh sáng","en":"Saimdang, Light's Diary","y":"2017","y1":2017,"y2":2017,"g":"xk","sub":"Thế giới song song","nuoc":"Hàn Quốc","ht":"Phim bộ","note":"Hai dòng thời gian song song, không có nhân vật xuyên không.","award":"","s":"","raw":"14. Nhật ký ánh sáng – Saimdang, Light’s Diary (2017)"},{"id":"d3-15","ds":3,"r":15,"vi":"Và em sẽ đến","en":"Be With You","y":"2018","y1":2018,"y2":2018,"g":"xk","sub":"Quay ngược thời gian","nuoc":"Hàn Quốc","ht":"Phim lẻ","note":"","award":"","s":"Be With You 2018 Korean","raw":"15. Và em sẽ đến – Be with you (2018)"},{"id":"d3-16","ds":3,"r":16,"vi":"Xứ sở Alice","en":"Alice","y":"2020","y1":2020,"y2":2020,"g":"xk","sub":"Quay ngược thời gian","nuoc":"Hàn Quốc","ht":"Phim bộ","note":"","award":"","s":"Alice Korean drama","raw":"16. Xứ sở Alice – Alice (2020)"},{"id":"d3-17","ds":3,"r":17,"vi":"Quân vương bất diệt","en":"The King: Eternal Monarch","y":"2020","y1":2020,"y2":2020,"g":"xk","sub":"Thế giới song song","nuoc":"Hàn Quốc","ht":"Phim bộ","note":"Hai thế giới song song, không hẳn là xuyên thời gian.","award":"","s":"","raw":"17. Quân vương bất diệt – The King: Eternal Monarch (2020)"},{"id":"d3-18","ds":3,"r":18,"vi":"Chàng hậu","en":"Mr. Queen","y":"2020","y1":2020,"y2":2020,"g":"xk","sub":"Xuyên qua lại thời xưa","nuoc":"Hàn Quốc","ht":"Phim bộ","note":"","award":"","s":"","raw":"18. Chàng hậu – Mr. Queen (2020)"},{"id":"d3-19","ds":3,"r":19,"vi":"Trở lại tuổi 18","en":"18 Again","y":"2020","y1":2020,"y2":2020,"g":"xk","sub":"Quay ngược thời gian","nuoc":"Hàn Quốc","ht":"Phim bộ","note":"","award":"","s":"","raw":"19. Trở lại tuổi 18 – Eighteen Again (2020)"},{"id":"d3-20","ds":3,"r":20,"vi":"Sisyphus: Thần thoại","en":"Sisyphus: The Myth","y":"2021","y1":2021,"y2":2021,"g":"xk","sub":"Quay ngược thời gian","nuoc":"Hàn Quốc","ht":"Phim bộ","note":"","award":"","s":"","raw":"20. Sisyphus: Thần thoại – Sisyphus: The Myth (2021)"},{"id":"d4-01","ds":4,"r":1,"vi":"","en":"My Name","y":"2021","y1":2021,"y2":2021,"g":"xhd","sub":"Băng đảng, cảnh sát nằm vùng","nuoc":"Hàn Quốc","ht":"Phim bộ","note":"","award":"","s":"My Name Korean drama","raw":"1. My Name (2021)"},{"id":"d4-02","ds":4,"r":2,"vi":"Người vô danh tính","en":"The Man from Nowhere","y":"2010","y1":2010,"y2":2010,"g":"xhd","sub":"Sát thủ đơn độc","nuoc":"Hàn Quốc","ht":"Phim lẻ","note":"","award":"","s":"","raw":"2. The Man From Nowhere – Người Vô Danh Tính"},{"id":"d4-03","ds":4,"r":3,"vi":"Ngoài vòng pháp luật","en":"The Outlaws","y":"2017","y1":2017,"y2":2017,"g":"xhd","sub":"Cảnh sát đấm xã hội đen","nuoc":"Hàn Quốc","ht":"Phim lẻ","note":"","award":"","s":"The Outlaws 2017 Korean","raw":"3. The Outlaws - Ngoài Vòng Pháp Luật"},{"id":"d4-04","ds":4,"r":4,"vi":"Bản cam kết","en":"Commitment","y":"2013","y1":2013,"y2":2013,"g":"xhd","sub":"Sát thủ đơn độc","nuoc":"Hàn Quốc","ht":"Phim lẻ","note":"","award":"","s":"Commitment 2013 Korean","raw":"4. Commitment - Bản Cam Kết"},{"id":"d4-05","ds":4,"r":5,"vi":"Cuộc chiến ngầm","en":"The Merciless","y":"2017","y1":2017,"y2":2017,"g":"xhd","sub":"Băng đảng, cảnh sát nằm vùng","nuoc":"Hàn Quốc","ht":"Phim lẻ","note":"","award":"","s":"","raw":"5. The Merciless - Cuộc Chiến Ngầm"},{"id":"d4-06","ds":4,"r":6,"vi":"Kẻ truy đuổi","en":"The Chaser","y":"2008","y1":2008,"y2":2008,"g":"xhd","sub":"Giật gân, trinh thám","nuoc":"Hàn Quốc","ht":"Phim lẻ","note":"Phim truy bắt kẻ giết người hàng loạt, không hẳn là xã hội đen.","award":"","s":"The Chaser 2008 Korean","raw":"6. The Chaser - Kẻ Truy Đuổi"},{"id":"d4-07","ds":4,"r":7,"vi":"Bạn cũ thù mới","en":"Friend","y":"2001","y1":2001,"y2":2001,"g":"xhd","sub":"Băng đảng, cảnh sát nằm vùng","nuoc":"Hàn Quốc","ht":"Phim lẻ","note":"","award":"","s":"Friend 2001 Korean film","raw":"7. Friend – Bạn Cũ Thù Mới"},{"id":"d4-08","ds":4,"r":8,"vi":"Trùm, cớm và ác quỷ","en":"The Gangster, the Cop, the Devil","y":"2019","y1":2019,"y2":2019,"g":"xhd","sub":"Băng đảng, cảnh sát nằm vùng","nuoc":"Hàn Quốc","ht":"Phim lẻ","note":"","award":"","s":"","raw":"8. The Gangster, The Cop, The Devil - Trùm, Cớm Và Ác Quỷ"},{"id":"d4-09","ds":4,"r":9,"vi":"Nước mắt sát thủ","en":"No Tears for the Dead","y":"2014","y1":2014,"y2":2014,"g":"xhd","sub":"Sát thủ đơn độc","nuoc":"Hàn Quốc","ht":"Phim lẻ","note":"","award":"","s":"","raw":"9. No Tear For The Dead - Nước Mắt Sát Thủ"},{"id":"d4-10","ds":4,"r":10,"vi":"Găng-tơ vô danh","en":"Nameless Gangster: Rules of the Time","y":"2012","y1":2012,"y2":2012,"g":"xhd","sub":"Băng đảng, cảnh sát nằm vùng","nuoc":"Hàn Quốc","ht":"Phim lẻ","note":"","award":"","s":"","raw":"10. Nameless Gangster: Rules Of The Time – Găng-Tơ Vô Danh"},{"id":"d4-11","ds":4,"r":11,"vi":"Đội quân siêu trộm","en":"The Thieves","y":"2012","y1":2012,"y2":2012,"g":"xhd","sub":"Trộm cướp, âm mưu","nuoc":"Hàn Quốc","ht":"Phim lẻ","note":"Phim phi vụ trộm, không hẳn là xã hội đen.","award":"","s":"The Thieves 2012 Korean","raw":"11. The Thieves – Đội Quân Siêu Trộm"},{"id":"d4-12","ds":4,"r":12,"vi":"Điệp vụ kép","en":"Inside Men","y":"2015","y1":2015,"y2":2015,"g":"xhd","sub":"Trộm cướp, âm mưu","nuoc":"Hàn Quốc","ht":"Phim lẻ","note":"","award":"","s":"","raw":"12. Inside Men – Điệp Vụ Kép"},{"id":"d4-13","ds":4,"r":13,"vi":"Một tay lấp trời","en":"New World","y":"2013","y1":2013,"y2":2013,"g":"xhd","sub":"Băng đảng, cảnh sát nằm vùng","nuoc":"Hàn Quốc","ht":"Phim lẻ","note":"","award":"","s":"New World 2013 Korean","raw":"13. New World (2013) – Một Tay Lấp Trời"},{"id":"d4-14","ds":4,"r":14,"vi":"Truy hồi quá khứ","en":"Defendant","y":"2017","y1":2017,"y2":2017,"g":"xhd","sub":"Giật gân, trinh thám","nuoc":"Hàn Quốc","ht":"Phim bộ","note":"Phim pháp lý, nhà tù, không hẳn là xã hội đen.","award":"","s":"Defendant Korean drama","raw":"14. Defendant – Truy Hồi Quá Khứ"},{"id":"d4-15","ds":4,"r":15,"vi":"Giờ săn đã điểm","en":"Time to Hunt","y":"2020","y1":2020,"y2":2020,"g":"xhd","sub":"Trộm cướp, âm mưu","nuoc":"Hàn Quốc","ht":"Phim lẻ","note":"Phim phi vụ cướp, giật gân.","award":"","s":"","raw":"15. Time To Hunt - Giờ Săn Đã Điểm"},{"id":"d4-16","ds":4,"r":16,"vi":"Những gã tồi","en":"Bad Guys","y":"2014","y1":2014,"y2":2014,"g":"xhd","sub":"Cảnh sát đấm xã hội đen","nuoc":"Hàn Quốc","ht":"Phim bộ","note":"","award":"","s":"Bad Guys Korean drama","raw":"16. Bad Guys – Những Gã Tồi"},{"id":"d4-17","ds":4,"r":17,"vi":"Thành phố tội ác","en":"Asura: The City of Madness","y":"2016","y1":2016,"y2":2016,"g":"xhd","sub":"Băng đảng, cảnh sát nằm vùng","nuoc":"Hàn Quốc","ht":"Phim lẻ","note":"","award":"","s":"","raw":"17. Asura: The City Of Madness - Thành Phố Tội Ác"},{"id":"d4-18","ds":4,"r":18,"vi":"Giọng nói","en":"Voice","y":"2017","y1":2017,"y2":2017,"g":"xhd","sub":"Giật gân, trinh thám","nuoc":"Hàn Quốc","ht":"Phim bộ","note":"Phim truy bắt sát nhân, không hẳn là xã hội đen.","award":"","s":"Voice Korean drama","raw":"18. Voice – Giọng Nói"},{"id":"d4-19","ds":4,"r":19,"vi":"Luật sư hắc hóa","en":"Big Mouth","y":"2022","y1":2022,"y2":2022,"g":"xhd","sub":"Luật sư đấu mafia","nuoc":"Hàn Quốc","ht":"Phim bộ","note":"","award":"","s":"Big Mouth Korean drama","raw":"19. Big Mouth - Luật Sư Hắc Hóa"},{"id":"d4-20","ds":4,"r":20,"vi":"","en":"Vincenzo","y":"2021","y1":2021,"y2":2021,"g":"xhd","sub":"Luật sư đấu mafia","nuoc":"Hàn Quốc","ht":"Phim bộ","note":"","award":"","s":"","raw":"20. Vincenzo"}];
+const GROUPS=[['hd','Hành động'],['xk','Xuyên không Hàn Quốc'],['xhd','Xã hội đen & tội phạm Hàn'],['ck','Chính kịch, tâm lý, nghệ thuật'],['sah','Siêu anh hùng'],['kh','Khoa học viễn tưởng'],['st','Sử thi, lịch sử, phiêu lưu'],['ht','Hoạt hình & gia đình'],['sm','Samurai, võ hiệp, cao bồi']];
+const GN=Object.fromEntries(GROUPS);
+const LISTS={1:'Top hành động',2:'Nên xem 2023',3:'Xuyên không Hàn',4:'Xã hội đen Hàn',5:'Phim anh thêm'};
+const LISTFULL={1:'Top 55 phim hành động',2:'35 phim nên xem (2023)',3:'20 phim xuyên không Hàn Quốc',4:'20 phim xã hội đen Hàn Quốc',5:'Phim anh tự thêm'};
+const FORMATS=['Phim lẻ','Loạt phim','Phim bộ'];
+const STATUS=[['all','Đánh dấu'],['chua','Chưa xem'],['xem','Đã xem'],['fav','Yêu thích'],['link','Có link đã lưu']];
+const YEARS=[['','Năm'],['2020','Từ 2020'],['2010','2010 đến 2019'],['2000','2000 đến 2009'],['1990','1990 đến 1999'],['0','Trước 1990']];
+const VN='site:fptplay.vn OR site:galaxyplay.vn OR site:vieon.vn OR site:tv360.vn OR site:danet.vn OR site:netflix.com';
+const DEF_SITES=[
+  {id:'vn',name:'Nền tảng bản quyền VN',desc:'FPT Play, Galaxy Play, VieON, TV360, Danet, Netflix (tìm qua Google)',url:'https://www.google.com/search?q={goc} '+VN,main:1},
+  {id:'nf',name:'Netflix',desc:'Tìm trong Netflix, cần đăng nhập',url:'https://www.netflix.com/search?q={goc}'},
+  {id:'gg',name:'Google',desc:'Tìm chung theo tên và năm',url:'https://www.google.com/search?q={goc} {nam} {viet}'},
+  {id:'yt',name:'YouTube',desc:'Trailer, review',url:'https://www.youtube.com/results?search_query={goc} {nam} trailer'},
+  {id:'imdb',name:'IMDb',desc:'Điểm, diễn viên, đạo diễn',url:'https://www.imdb.com/find/?q={goc} {nam}'},
+  {id:'wiki',name:'Wikipedia tiếng Việt',desc:'Nội dung, thông tin phim',url:'https://vi.wikipedia.org/w/index.php?search={goc}'}
+];
+const PAL={hd:['#e0452b','#4a0b14'],xk:['#9a6bf2','#1b1347'],xhd:['#5a8ab5','#09131d'],ck:['#cf9452','#2a1c10'],sah:['#e63e3e','#0c2763'],kh:['#1fb1c6','#03101b'],st:['#e0ab45','#2e1d0d'],ht:['#f2c14e','#0d5545'],sm:['#d8482b','#1f0909']};
+const MOTIF={
+  hd:'<circle cx="50" cy="50" r="30"/><circle cx="50" cy="50" r="11"/><path d="M50 6v26M50 68v26M6 50h26M68 50h26"/>',
+  xk:'<circle cx="50" cy="50" r="34"/><path d="M50 26v24l16 10M50 10v6M50 84v6M10 50h6M84 50h6"/>',
+  xhd:'<path d="M6 92V60h14V40h12v52M32 92V30h16v62M48 92V52h12V20h14v72M74 92V48h18v44M4 92h92"/>',
+  ck:'<rect x="18" y="14" width="64" height="72" rx="4"/><path d="M18 30h64M18 70h64M26 14v16M38 14v16M50 14v16M62 14v16M74 14v16"/><path d="M45 42l14 8-14 8z"/>',
+  sah:'<path d="M50 8l11 28h30L67 54l9 30-26-18-26 18 9-30L9 36h30z"/>',
+  kh:'<circle cx="50" cy="50" r="20"/><ellipse cx="50" cy="50" rx="44" ry="12" transform="rotate(-20 50 50)"/><circle cx="85" cy="16" r="3"/><circle cx="14" cy="82" r="2"/>',
+  st:'<path d="M4 86l26-40 16 22 18-34 32 52z"/><circle cx="76" cy="20" r="8"/>',
+  ht:'<path d="M50 12l6 18 18 6-18 6-6 18-6-18-18-6 18-6zM78 62l3 9 9 3-9 3-3 9-3-9-9-3 9-3zM24 64l2.5 7 7 2.5-7 2.5-2.5 7-2.5-7-7-2.5 7-2.5z"/>',
+  sm:'<circle cx="50" cy="44" r="26"/><path d="M10 74h80M18 84h64M28 94h44"/>'
+};
+const FEAT=['d2-03','d1-04','d3-18','d1-01','d2-13','d4-13','d2-09','d1-09'];
+const PER=24;
+const I={
+  star:'<svg class="i" viewBox="0 0 24 24"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/></svg>',
+  check:'<svg class="i" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+  play:'<svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M10 8.5l5 3.5-5 3.5z"/></svg>',
+  search:'<svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg>',
+  left:'<svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>',
+  right:'<svg class="i" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>',
+  film:'<svg class="i" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 5v14M17 5v14M3 9h4M3 15h4M17 9h4M17 15h4"/></svg>',
+  x:'<svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>'
+};
+const KEY='loc-phim-v1';
+const $=s=>document.querySelector(s);
+const $$=s=>[...document.querySelectorAll(s)];
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fold=s=>String(s??'').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[đĐ]/g,'d').toLowerCase();
+const isObj=v=>!!v&&typeof v==='object'&&!Array.isArray(v);
+const years=s=>(String(s).match(/\d{4}/g)||[]).map(Number).filter(n=>n>=1900&&n<=2100);
+const title=m=>m.vi||m.en;
+const orig=m=>m.vi&&m.vi!==m.en?m.en:'';
+const host=u=>{try{return new URL(u).hostname.replace(/^www\./,'')}catch(e){return u}};
+const today=()=>new Date().toISOString().slice(0,10);
+const reduce=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+const defF=()=>({q:'',ds:'',g:'all',sub:'',nuoc:'',nam:'',ht:'',tt:'all',sort:'rank',page:1});
+const one=v=>Array.isArray(v)?String(v[0]??''):String(v??'');
+
+function okUrl(u){try{const x=new URL(u);return x.protocol==='https:'||x.protocol==='http:'}catch(e){return false}}
+function fixMovie(m){const y=years(m.y);return {id:String(m.id),ds:5,r:Number(m.r)||1,vi:String(m.vi||''),en:String(m.en||''),y:String(m.y),y1:Math.min(...y),y2:Math.max(...y),g:m.g,sub:'Phim anh thêm',nuoc:String(m.nuoc||'Chưa rõ'),ht:m.ht,note:'',award:'',s:'',raw:''}}
+const okMovie=m=>isObj(m)&&typeof m.id==='string'&&m.id.startsWith('u-')&&(m.vi||m.en)&&GN[m.g]&&FORMATS.includes(m.ht)&&years(m.y).length>0;
+const okSite=s=>isObj(s)&&typeof s.id==='string'&&s.id.startsWith('c-')&&typeof s.name==='string'&&s.name&&typeof s.url==='string'&&okUrl(s.url.replace(/\{(goc|viet|nam)\}/g,'x'));
+function cleanLinks(o){const r={};for(const k in o){if(!Array.isArray(o[k]))continue;const a=o[k].filter(l=>isObj(l)&&okUrl(l.u)).map(l=>({u:String(l.u),t:String(l.t||''),d:String(l.d||'')}));if(a.length)r[k]=a}return r}
+function cleanFlags(o){const r={};if(isObj(o))for(const k in o)if(o[k])r[k]=1;return r}
+function norm(s){
+  s=isObj(s)?s:{};const o=isObj(s.f)?s.f:{};const f=defF();
+  f.q=String(o.q??'');f.ds=one(o.ds);f.ht=one(o.ht);
+  for(const k of ['g','sub','nuoc','nam','tt','sort'])if(o[k]!=null)f[k]=String(o[k]);
+  f.page=Math.max(1,parseInt(o.page,10)||1);
+  if(f.g!=='all'&&!GN[f.g])f.g='all';
+  if(!['','1','2','3','4','5'].includes(f.ds))f.ds='';
+  if(f.ht&&!FORMATS.includes(f.ht))f.ht='';
+  if(!YEARS.some(x=>x[0]===f.nam))f.nam='';
+  if(!STATUS.some(x=>x[0]===f.tt))f.tt='all';
+  if(!['rank','new','old','az'].includes(f.sort))f.sort='rank';
+  return {seen:cleanFlags(s.seen),fav:cleanFlags(s.fav),links:isObj(s.links)?cleanLinks(s.links):{},
+    custom:Array.isArray(s.custom)?s.custom.filter(okMovie).map(fixMovie):[],
+    sites:Array.isArray(s.sites)?s.sites.filter(okSite).map(x=>({id:x.id,name:x.name,url:x.url,desc:String(x.desc||'')})):[],
+    off:Array.isArray(s.off)?s.off.filter(x=>typeof x==='string'):[],f};
+}
+function load(){try{return norm(JSON.parse(localStorage.getItem(KEY)||'null'))}catch(e){return norm(null)}}
+let store=load();
+function save(){try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}}
+
+let ALL=[];
+function rebuild(){ALL=DATA.concat(store.custom);for(const m of ALL)m.h=fold([m.vi,m.en,m.s,GN[m.g],m.sub,m.nuoc,m.ht,m.y,LISTS[m.ds]].join(' '))}
+const byId=id=>ALL.find(m=>m.id===id);
+function pass(m,f){
+  if(f.ds&&String(m.ds)!==f.ds)return false;
+  if(f.g!=='all'&&m.g!==f.g)return false;
+  if(f.sub&&m.sub!==f.sub)return false;
+  if(f.nuoc&&m.nuoc!==f.nuoc)return false;
+  if(f.ht&&m.ht!==f.ht)return false;
+  if(f.nam){const d=Number(f.nam);if(d===0){if(m.y1>=1990)return false}else if(d===2020){if(m.y2<2020)return false}else if(m.y2<d||m.y1>d+9)return false}
+  const id=m.id;
+  if(f.tt==='chua'&&store.seen[id])return false;
+  if(f.tt==='xem'&&!store.seen[id])return false;
+  if(f.tt==='fav'&&!store.fav[id])return false;
+  if(f.tt==='link'&&!(store.links[id]||[]).length)return false;
+  for(const t of fold(f.q).split(/\s+/))if(t&&!m.h.includes(t))return false;
+  return true;
+}
+const SORTS={
+  rank:(a,b)=>a.ds-b.ds||a.r-b.r,
+  new:(a,b)=>b.y2-a.y2||b.y1-a.y1||a.ds-b.ds||a.r-b.r,
+  old:(a,b)=>a.y1-b.y1||a.y2-b.y2||a.ds-b.ds||a.r-b.r,
+  az:(a,b)=>title(a).localeCompare(title(b),'vi')||a.ds-b.ds||a.r-b.r
+};
+
+function rot(id){let h=0;for(const c of id)h=(h*31+c.charCodeAt(0))%997;return h%37-18}
+function mono(m){const w=String(m.en||m.vi).replace(/[^\p{L}\p{N}\s]/gu,' ').split(/\s+/).filter(x=>x&&!/^(the|a|an|of|and)$/i.test(x));if(!w.length)return '?';return (w.length===1?w[0].slice(0,2):w[0][0]+w[1][0]).toUpperCase()}
+function art(m,cls=''){const p=PAL[m.g]||PAL.ck;return `<span class="art ${cls}" style="--a:${p[0]};--b:${p[1]};--r:${rot(m.id)}deg" aria-hidden="true"><svg class="mo" viewBox="0 0 100 100">${MOTIF[m.g]||''}</svg><span class="mono">${esc(mono(m))}</span></span>`}
+function card(m){
+  const id=esc(m.id),seen=!!store.seen[m.id],fav=!!store.fav[m.id],nl=(store.links[m.id]||[]).length,t=title(m),en=orig(m);
+  return `<article class="pc${seen?' seen':''}" data-id="${id}">
+<button class="pc-p" type="button" data-act="open" data-id="${id}" data-k="o-${id}" aria-label="${esc(t)}, ${esc(m.y)}">${art(m)}<span class="bd"><span>${esc(m.ht)}</span>${m.award?'<span class="w2">Giải lớn</span>':''}${nl?'<span class="l">Có link</span>':''}${seen?'<span class="s">Đã xem</span>':''}</span><span class="tt"><span>${esc(t)}</span></span></button>
+<button class="pc-fav" type="button" data-act="fav" data-id="${id}" data-k="f-${id}" aria-pressed="${fav}" aria-label="Yêu thích ${esc(t)}">${I.star}</button>
+<div class="pc-bar">${esc(m.nuoc)} ${esc(m.y)}</div>${en?`<p class="pc-en">${esc(en)}</p>`:''}
+</article>`;
+}
+
+let view=location.hash==='#kho-phim'?'all':'home';
+const NAV=[['home','Trang chủ'],['all','Kho phim'],['le','Phim lẻ'],['bo','Phim bộ'],['loat','Loạt phim'],['han','Phim Hàn'],['fav','Yêu thích']];
+const PRESET={all:{},le:{ht:'Phim lẻ'},bo:{ht:'Phim bộ'},loat:{ht:'Loạt phim'},han:{nuoc:'Hàn Quốc'},fav:{tt:'fav'}};
+function navOf(){
+  if(view==='home')return 'home';
+  const f=store.f,d=defF(),diff=Object.keys(d).filter(k=>k!=='sort'&&k!=='page'&&String(f[k])!==String(d[k]));
+  if(!diff.length)return 'all';
+  if(diff.length===1){for(const k in PRESET){const p=PRESET[k],pk=Object.keys(p);if(pk.length===1&&pk[0]===diff[0]&&f[pk[0]]===p[pk[0]])return k}if(diff[0]==='g')return 'g'}
+  return 'all';
+}
+function renderNav(){
+  const cur=navOf(),open=!$('#menu-g').hidden;
+  $('#nav').innerHTML=NAV.map(([k,n])=>`<button type="button" data-nav="${k}" data-k="n-${k}" aria-current="${cur===k}">${esc(n)}</button>`).join('')
+    +`<button type="button" class="nv-g" id="nav-g" data-k="n-g" aria-expanded="${open}" aria-controls="menu-g" aria-current="${cur==='g'}">${I.film}Thể loại phim ${I.right}</button>`;
+  $('#menu-g').innerHTML=GROUPS.map(([g,n])=>`<button type="button" data-nav="g" data-g="${g}">${esc(n)}<span>${ALL.filter(m=>m.g===g).length}</span></button>`).join('');
+}
+
+let heroI=0,heroObs=null;
+function renderHero(){
+  const items=FEAT.map(byId).filter(Boolean);
+  $('#hero').innerHTML=items.map((m,i)=>`<div class="slide${i===0?' on':''}" data-i="${i}" role="group" aria-roledescription="phim nổi bật" aria-label="${i+1} trên ${items.length}">${art(m,'wide')}<div class="cap"><div class="tags2"><span>${esc(GN[m.g])}</span>${m.award?`<span class="w2">${esc(m.award)}</span>`:''}</div><h2>${esc(title(m))}</h2><p>${esc((orig(m)?orig(m)+' ':'')+'('+m.y+')')}</p><button class="ib g" type="button" data-act="open" data-id="${esc(m.id)}" tabindex="${i===0?0:-1}">${I.play}Tìm link xem phim</button></div></div>`).join('');
+  $('#hero-pg').innerHTML=items.map((m,i)=>`<button type="button" data-hp="${i}" aria-label="Phim nổi bật số ${i+1}: ${esc(title(m))}" aria-current="${i===0}">${i+1}</button>`).join('');
+  if(heroObs)heroObs.disconnect();
+  if('IntersectionObserver' in window){
+    heroObs=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting)markHero(+e.target.dataset.i)},{root:$('#hero'),threshold:.6});
+    $$('#hero .slide').forEach(s=>heroObs.observe(s));
+  }
+}
+function markHero(i){heroI=i;$$('#hero .slide').forEach((s,j)=>{s.classList.toggle('on',j===i);const b=s.querySelector('button');if(b)b.tabIndex=j===i?0:-1});$$('#hero-pg button').forEach((b,j)=>b.setAttribute('aria-current',j===i))}
+function goSlide(i){const ss=$$('#hero .slide');if(!ss.length)return;i=(i+ss.length)%ss.length;const tr=$('#hero'),s=ss[i];tr.scrollTo({left:s.offsetLeft-(tr.clientWidth-s.offsetWidth)/2,behavior:reduce()?'auto':'smooth'});markHero(i)}
+
+function renderHome(){
+  const rows=[],favs=ALL.filter(m=>store.fav[m.id]);
+  if(favs.length)rows.push({k:'fav',t:'Phim anh yêu thích',items:favs,n:favs.length,more:{tt:'fav'}});
+  for(const d of [1,2,3,4,5]){const items=ALL.filter(m=>m.ds===d).sort(SORTS.rank);if(items.length)rows.push({k:'d'+d,t:LISTFULL[d],items,n:items.length,more:{ds:String(d)}})}
+  const sc={};$$('.strip[data-row]').forEach(s=>sc[s.dataset.row]=s.scrollLeft);
+  $('#rows').innerHTML=rows.map(r=>`<section class="row" aria-labelledby="h-${r.k}"><div class="sh"><h2 id="h-${r.k}">${esc(r.t)}<span>${r.n} phim</span></h2><button class="arr" type="button" data-act="sl" data-row="${r.k}" data-dir="-1" aria-label="Cuộn lùi">${I.left}</button><button class="arr" type="button" data-act="sl" data-row="${r.k}" data-dir="1" aria-label="Cuộn tới">${I.right}</button><button class="more" type="button" data-act="more" data-more="${esc(JSON.stringify(r.more))}" data-k="m-${r.k}">${I.play}Xem tất cả</button></div><div class="strip" data-row="${r.k}">${r.items.slice(0,14).map(card).join('')}</div></section>`).join('');
+  $$('.strip[data-row]').forEach(s=>{if(sc[s.dataset.row])s.scrollLeft=sc[s.dataset.row]});
+  $('#rank').innerHTML=ALL.filter(m=>m.ds===1).sort(SORTS.rank).slice(0,10).map((m,i)=>`<li><button type="button" data-act="open" data-id="${esc(m.id)}" data-k="r-${esc(m.id)}"><span class="n">${String(i+1).padStart(2,'0')}</span><span><b>${esc(title(m))}</b><small>${esc(m.y)}, ${esc(m.sub)}</small></span></button></li>`).join('');
+  $('#side-g').innerHTML=GROUPS.map(([g,n])=>`<li><button type="button" data-nav="g" data-g="${g}" data-k="sg-${g}"><span>${esc(n)}</span><span>${ALL.filter(m=>m.g===g).length}</span></button></li>`).join('');
+  const ids=new Set(ALL.map(m=>m.id)),c=o=>Object.keys(o).filter(x=>ids.has(x)).length;
+  $('#stats').innerHTML=[['all',ALL.length,'phim trong kho'],['xem',c(store.seen),'đã xem'],['fav',c(store.fav),'yêu thích'],['link',c(store.links),'phim có link']].map(([t,n,l])=>`<button type="button" data-act="tt" data-tt="${t}" data-k="st-${t}"><b>${n}</b>${l}</button>`).join('');
+}
+
+function options(sel,list,val){$(sel).innerHTML=list.map(([v,l])=>`<option value="${esc(v)}"${String(val)===String(v)?' selected':''}>${esc(l)}</option>`).join('');$(sel).classList.toggle('on',!!val&&val!=='all'&&!(sel==='#f-sort'))}
+function renderAll(){
+  const f=store.f;
+  options('#f-ds',[['','Danh sách']].concat([1,2,3,4].concat(store.custom.length?[5]:[]).map(d=>[String(d),LISTS[d]])),f.ds);
+  options('#f-g',[['all','Thể loại']].concat(GROUPS),f.g);
+  const subs=[...new Set(ALL.filter(m=>f.g==='all'||m.g===f.g).map(m=>m.sub))];
+  options('#f-sub',[['','Nhóm con']].concat(subs.map(s=>[s,s])),f.sub);
+  const nc={};for(const m of ALL)nc[m.nuoc]=(nc[m.nuoc]||0)+1;
+  options('#f-nuoc',[['','Quốc gia']].concat(Object.keys(nc).sort((a,b)=>nc[b]-nc[a]||a.localeCompare(b,'vi')).map(c=>[c,`${c} (${nc[c]})`])),f.nuoc);
+  options('#f-nam',YEARS,f.nam);
+  options('#f-ht',[['','Hình thức']].concat(FORMATS.map(h=>[h,h])),f.ht);
+  options('#f-tt',STATUS,f.tt);
+  $('#f-sort').value=f.sort;
+  const res=ALL.filter(m=>pass(m,f)).sort(SORTS[f.sort]);
+  const pages=Math.max(1,Math.ceil(res.length/PER));if(f.page>pages)f.page=pages;
+  $('#rcount').innerHTML=`${res.length} phim <span>/ ${ALL.length}</span>`;
+  $('#grid').innerHTML=res.length?res.slice((f.page-1)*PER,f.page*PER).map(card).join(''):`<div class="empty"><p>Không có phim nào khớp với bộ lọc đang chọn.</p><button class="ib g" type="button" data-act="clear">Xoá lọc</button></div>`;
+  const p=f.page,nums=[];for(let i=1;i<=pages;i++){if(pages<=7||i===1||i===pages||Math.abs(i-p)<=1)nums.push(i);else if(nums[nums.length-1]!=='…')nums.push('…')}
+  $('#pages').innerHTML=pages>1?`<button type="button" data-pg="${p-1}" data-k="pg-prev" aria-label="Trang trước"${p===1?' disabled':''}>${I.left}</button>`+nums.map(n=>n==='…'?'<span class="dots">…</span>':`<button type="button" data-pg="${n}" data-k="pg-${n}" aria-current="${n===p}">${n}</button>`).join('')+`<button type="button" data-pg="${p+1}" data-k="pg-next" aria-label="Trang sau"${p===pages?' disabled':''}>${I.right}</button>`:'';
+  const parts=[];if(f.q)parts.push(`Tìm "${f.q}"`);if(f.ds)parts.push(LISTFULL[f.ds]);if(f.g!=='all')parts.push(GN[f.g]);if(f.sub)parts.push(f.sub);if(f.nuoc)parts.push(f.nuoc);if(f.nam)parts.push(YEARS.find(x=>x[0]===f.nam)[1]);if(f.ht)parts.push(f.ht);if(f.tt!=='all')parts.push(STATUS.find(x=>x[0]===f.tt)[1]);
+  $('#crumb').innerHTML=`<button type="button" data-nav="home">Lọc Phim</button><span>/</span><button type="button" data-nav="all">Kho phim</button>${parts.length?'<span>/</span><span>'+esc(parts.join(', '))+'</span>':''}`;
+}
+
+function render(){
+  const ae=document.activeElement,k=ae&&ae.dataset?ae.dataset.k:'';
+  $('#v-home').hidden=view!=='home';$('#v-all').hidden=view!=='all';
+  renderNav();
+  if(view==='home')renderHome();else renderAll();
+  save();
+  if(k){const el=$$(`[data-k="${CSS.escape(k)}"]`).find(x=>x.getClientRects().length);if(el&&el!==document.activeElement)el.focus({preventScroll:true})}
+}
+function setView(v,top=true){view=v;const want=v==='all'?'#kho-phim':'';if((location.hash||'')!==want)location.hash=want?'kho-phim':'';render();if(top)window.scrollTo(0,0)}
+function setF(p){Object.assign(store.f,{page:1},p);if(view!=='all')setView('all');else render()}
+function go(key,extra){$('#menu-g').hidden=true;if(key==='home'){setView('home');return}store.f=Object.assign(defF(),{sort:store.f.sort},PRESET[key]||{},extra||{});$('#q').value='';setView('all')}
+window.addEventListener('hashchange',()=>{const v=location.hash==='#kho-phim'?'all':'home';if(v!==view){view=v;render();window.scrollTo(0,0)}});
+
+function allSites(){return DEF_SITES.concat(store.sites)}
+function siteUrl(tpl,m){
+  const v={goc:m.s||m.en||m.vi,viet:orig(m)?m.vi:'',nam:m.y1===m.y2?String(m.y1):''};
+  return tpl.replace(/\{(goc|viet|nam)\}/g,(_,k)=>encodeURIComponent(v[k]||'')).replace(/ +/g,' ').replace(/= +/g,'=').replace(/ +(?=&|$)/g,'').replace(/ /g,'%20');
+}
+const dF=$('#dlg-film'),dS=$('#dlg-set'),dA=$('#dlg-add');
+const show=d=>{if(d.open)return;if(d.showModal)d.showModal();else d.setAttribute('open','')};
+const hide=d=>{if(d.close)d.close();else d.removeAttribute('open')};
+let cur='';
+function drawFilm(){
+  const m=byId(cur);if(!m){hide(dF);return}
+  const id=m.id,seen=!!store.seen[id],fav=!!store.fav[id],links=store.links[id]||[],en=orig(m);
+  const sites=allSites().filter(s=>!store.off.includes(s.id));
+  dF.innerHTML=`<div class="dh"><div><h2>${esc(title(m))}</h2><p>${esc(en?en+', '+m.y:m.y)}</p></div><button class="x" type="button" data-act="close" aria-label="Đóng">${I.x}</button></div>
+<div class="dban">${art(m,'wide')}<div class="tags2"><span>${esc(m.ht)}</span><span>${esc(GN[m.g])}</span>${m.award?'<span class="w2">Giải lớn</span>':''}</div></div>
+<div class="db">
+<div class="row2"><button class="tg seen" type="button" data-act="seen" aria-pressed="${seen}">${I.check}Đã xem</button><button class="tg fav" type="button" data-act="fav" aria-pressed="${fav}">${I.star}Yêu thích</button></div>
+<section><h3>Tìm link xem phim</h3>${sites.length?`<div class="sites">${sites.map(s=>`<a class="site${s.main?' main':''}" href="${esc(siteUrl(s.url,m))}" target="_blank" rel="noopener noreferrer"><strong>${I.search}${esc(s.name)}</strong><small>${esc(s.desc||host(s.url))}</small></a>`).join('')}</div>`:'<p class="hint">Anh đã tắt hết trang tìm kiếm. Bật lại trong "Nguồn tìm & sao lưu".</p>'}
+<p class="hint" style="margin-top:8px">Mỗi nút mở trang tìm kiếm ở thẻ mới. Tìm được link ưng ý thì dán vào ô dưới đây để lưu lại.</p></section>
+<section><h3>Link đã lưu</h3>${links.length?`<ul class="links">${links.map((l,i)=>`<li><a href="${esc(l.u)}" target="_blank" rel="noopener noreferrer">${esc(l.t||host(l.u))}<small>${esc(host(l.u))}${l.d?', lưu ngày '+esc(l.d):''}</small></a><button class="b sm" type="button" data-act="dellink" data-i="${i}">Xoá</button></li>`).join('')}</ul>`:'<p class="hint" style="margin-bottom:10px">Chưa lưu link nào cho phim này.</p>'}
+<form class="form" id="f-link"><label class="lb">Link<input class="in" id="l-u" inputmode="url" placeholder="https://..." autocomplete="off"></label><label class="lb">Tên gợi nhớ (không bắt buộc)<input class="in" id="l-t" placeholder="Ví dụ: FPT Play, bản thuyết minh" autocomplete="off"></label><div class="row2"><button class="b pri" type="submit">Lưu link</button></div><p class="hint err" id="l-err" role="alert"></p></form></section>
+<section><h3>Thông tin</h3><dl class="info"><dt>Năm</dt><dd>${esc(m.y)}</dd><dt>Quốc gia</dt><dd>${esc(m.nuoc)}</dd><dt>Hình thức</dt><dd>${esc(m.ht)}</dd><dt>Thể loại</dt><dd>${esc(GN[m.g])}</dd><dt>Nhóm con</dt><dd>${esc(m.sub)}</dd><dt>Danh sách</dt><dd>${esc(LISTFULL[m.ds])}${m.ds<5?', số '+m.r:''}</dd></dl>
+${m.award?`<p class="award"><b>Giải</b> ${esc(m.award)}</p>`:''}${m.note?`<p class="note">Lưu ý: ${esc(m.note)}</p>`:''}${m.raw?`<p class="raw">Dòng gốc trong file: ${esc(m.raw)}</p>`:''}</section>
+${m.ds===5?`<section><button class="b" type="button" data-act="delfilm">Xoá phim này</button></section>`:''}
+</div>`;
+}
+function openFilm(id){cur=id;drawFilm();show(dF);dF.scrollTop=0}
+
+function exportStr(){return JSON.stringify({app:'loc-phim',v:1,seen:store.seen,fav:store.fav,links:store.links,custom:store.custom.map(({h,...m})=>m),sites:store.sites,off:store.off})}
+function drawSet(){
+  dS.innerHTML=`<div class="dh"><div><h2>Nguồn tìm &amp; sao lưu</h2><p>Chọn trang hiện trong nút tìm link, thêm trang khác, chuyển dữ liệu sang máy khác.</p></div><button class="x" type="button" data-act="close" aria-label="Đóng">${I.x}</button></div>
+<div class="db">
+<section><h3>Trang tìm kiếm</h3>${allSites().map(s=>`<div class="srow"><input type="checkbox" id="st-${esc(s.id)}" data-site="${esc(s.id)}"${store.off.includes(s.id)?'':' checked'}><div><label for="st-${esc(s.id)}"><b>${esc(s.name)}</b></label><small>${esc(s.desc||s.url)}</small></div>${s.id.startsWith('c-')?`<button class="b sm" type="button" data-act="delsite" data-sid="${esc(s.id)}">Xoá</button>`:''}</div>`).join('')}</section>
+<section><h3>Thêm trang tìm kiếm</h3><form class="form" id="f-site"><div class="f2"><label class="lb">Tên trang<input class="in" id="s-n" placeholder="Ví dụ: VieON" autocomplete="off"></label><label class="lb">Mẫu link tìm kiếm<input class="in" id="s-u" inputmode="url" placeholder="https://.../tim-kiem?q={goc}" autocomplete="off"></label></div>
+<p class="hint">Dùng {goc} cho tên gốc, {viet} cho tên tiếng Việt, {nam} cho năm. Cách lấy mẫu: tìm thử một phim trên trang đó, chép link trên thanh địa chỉ, rồi thay tên phim trong link bằng {goc}.</p><div class="row2"><button class="b pri" type="submit">Thêm trang</button></div><p class="hint err" id="s-err" role="alert"></p></form></section>
+<section><h3>Sao lưu và chuyển máy</h3><p class="hint">Đánh dấu, link đã lưu, phim và trang tự thêm chỉ nằm trong trình duyệt này. Bấm Sao chép, dán vào ô này ở máy hoặc trình duyệt khác, rồi bấm Khôi phục.</p>
+<textarea class="in" id="bk" rows="5" spellcheck="false" aria-label="Dữ liệu sao lưu" style="margin-top:8px"></textarea>
+<div class="row2" style="margin-top:8px"><button class="b" type="button" data-act="copy">Sao chép dữ liệu</button><button class="b" type="button" data-act="restore">Khôi phục từ ô trên</button><button class="b" type="button" data-act="wipe">Xoá hết dữ liệu đã lưu</button></div><p class="hint" id="bk-msg" role="status" style="margin-top:8px"></p></section>
+</div>`;
+  $('#bk').value=exportStr();
+}
+function drawAdd(){
+  const nc=[...new Set(ALL.map(m=>m.nuoc))];
+  dA.innerHTML=`<div class="dh"><div><h2>Thêm phim</h2><p>Phim thêm vào nằm trong danh sách "Phim anh tự thêm".</p></div><button class="x" type="button" data-act="close" aria-label="Đóng">${I.x}</button></div>
+<form class="db" id="f-add"><div class="f2">
+<label class="lb">Tên tiếng Việt<input class="in" id="a-vi" autocomplete="off"></label>
+<label class="lb">Tên gốc<input class="in" id="a-en" autocomplete="off"></label>
+<label class="lb">Năm<input class="in" id="a-y" inputmode="numeric" placeholder="Ví dụ: 2024 hoặc 2010 &amp; 2014" autocomplete="off"></label>
+<label class="lb">Quốc gia<input class="in" id="a-nuoc" list="dl-nuoc" placeholder="Ví dụ: Hàn Quốc" autocomplete="off"></label>
+<label class="lb">Thể loại<select class="in" id="a-g">${GROUPS.map(([g,n])=>`<option value="${g}">${esc(n)}</option>`).join('')}</select></label>
+<label class="lb">Hình thức<select class="in" id="a-ht">${FORMATS.map(h=>`<option>${esc(h)}</option>`).join('')}</select></label>
+</div><datalist id="dl-nuoc">${nc.map(c=>`<option value="${esc(c)}">`).join('')}</datalist>
+<p class="hint err" id="a-err" role="alert"></p><div class="row2"><button class="b pri" type="submit">Thêm vào kho phim</button></div></form>`;
+}
+
+let tt=0;
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),2600)}
+function arm(btn,label){
+  if(btn.dataset.armed)return true;
+  btn.dataset.armed='1';btn.dataset.txt=btn.textContent;btn.textContent=label;btn.classList.add('armed');
+  setTimeout(()=>{if(btn.isConnected){delete btn.dataset.armed;btn.textContent=btn.dataset.txt;btn.classList.remove('armed')}},4000);
+  return false;
+}
+function toggle(kind,id){if(store[kind][id])delete store[kind][id];else store[kind][id]=1}
+
+$('#f-q').addEventListener('submit',e=>{e.preventDefault();setF({q:$('#q').value})});
+$('#q').addEventListener('input',e=>{const v=e.target.value;if(view==='home'&&!v.trim())return;setF({q:v})});
+$('#f-ds').addEventListener('change',e=>setF({ds:e.target.value}));
+$('#f-g').addEventListener('change',e=>setF({g:e.target.value,sub:''}));
+$('#f-sub').addEventListener('change',e=>setF({sub:e.target.value}));
+$('#f-nuoc').addEventListener('change',e=>setF({nuoc:e.target.value}));
+$('#f-nam').addEventListener('change',e=>setF({nam:e.target.value}));
+$('#f-ht').addEventListener('change',e=>setF({ht:e.target.value}));
+$('#f-tt').addEventListener('change',e=>setF({tt:e.target.value}));
+$('#f-sort').addEventListener('change',e=>setF({sort:e.target.value}));
+function clearAll(){store.f=Object.assign(defF(),{sort:store.f.sort});$('#q').value='';render();toast('Đã xoá lọc')}
+$('#btn-clear').addEventListener('click',clearAll);
+$('#pages').addEventListener('click',e=>{const b=e.target.closest('[data-pg]');if(!b||b.disabled)return;store.f.page=Number(b.dataset.pg);render();$('#crumb').scrollIntoView({block:'start'})});
+$('#hero').addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();goSlide(heroI+(e.key==='ArrowRight'?1:-1))}});
+$('#hero-pg').addEventListener('click',e=>{const b=e.target.closest('[data-hp]');if(b)goSlide(Number(b.dataset.hp))});
+document.addEventListener('click',e=>{
+  if(e.target.closest('dialog'))return;
+  const mg=$('#menu-g');
+  const n=e.target.closest('[data-nav]');
+  if(n){const k=n.dataset.nav;if(k==='g'&&n.dataset.g)return go('all',{g:n.dataset.g});return go(k)}
+  if(e.target.closest('#nav-g')){mg.hidden=!mg.hidden;renderNav();if(!mg.hidden)mg.querySelector('button')?.focus();return}
+  if(!mg.hidden&&!e.target.closest('#menu-g')){mg.hidden=true;renderNav()}
+  const b=e.target.closest('[data-act]');if(!b)return;
+  const a=b.dataset.act,id=b.dataset.id;
+  if(a==='open')return openFilm(id);
+  if(a==='fav'){toggle('fav',id);render();toast(store.fav[id]?'Đã thêm vào yêu thích':'Đã bỏ yêu thích');return}
+  if(a==='clear')return clearAll();
+  if(a==='more')return go('all',JSON.parse(b.dataset.more));
+  if(a==='tt')return go('all',b.dataset.tt==='all'?{}:{tt:b.dataset.tt});
+  if(a==='hero')return goSlide(heroI+Number(b.dataset.dir));
+  if(a==='sl'){const s=document.querySelector(`.strip[data-row="${CSS.escape(b.dataset.row)}"]`);if(s)s.scrollBy({left:Number(b.dataset.dir)*s.clientWidth*.8,behavior:reduce()?'auto':'smooth'})}
+});
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&!$('#menu-g').hidden){$('#menu-g').hidden=true;renderNav();$('#nav-g')?.focus();return}
+  if(e.key!=='/'||e.ctrlKey||e.metaKey||e.altKey)return;
+  const t=e.target;if(/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)||document.querySelector('dialog[open]'))return;
+  e.preventDefault();$('#q').focus();
+});
+$('#btn-add').addEventListener('click',()=>{drawAdd();show(dA);$('#a-vi').focus()});
+$('#btn-set').addEventListener('click',()=>{drawSet();show(dS)});
+for(const d of [dF,dS,dA])d.addEventListener('click',e=>{if(e.target===d||e.target.closest('[data-act="close"]'))hide(d)});
+
+dF.addEventListener('click',e=>{
+  const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
+  if(a==='seen'||a==='fav'){toggle(a,cur);drawFilm();render();dF.querySelector(`.tg.${a}`)?.focus()}
+  if(a==='dellink'){const l=store.links[cur]||[];l.splice(Number(b.dataset.i),1);if(!l.length)delete store.links[cur];drawFilm();render();toast('Đã xoá link')}
+  if(a==='delfilm'&&arm(b,'Bấm lần nữa để xoá')){store.custom=store.custom.filter(m=>m.id!==cur);delete store.seen[cur];delete store.fav[cur];delete store.links[cur];if(!store.custom.length&&store.f.ds==='5')store.f.ds='';hide(dF);rebuild();render();toast('Đã xoá phim')}
+});
+dF.addEventListener('submit',e=>{
+  e.preventDefault();
+  let u=$('#l-u').value.trim();const t=$('#l-t').value.trim();
+  if(u&&!/^[a-z]+:\/\//i.test(u))u='https://'+u;
+  if(!okUrl(u)||!host(u).includes('.')){$('#l-err').textContent='Link chưa đúng. Dán link bắt đầu bằng https://';$('#l-u').focus();return}
+  const l=store.links[cur]||(store.links[cur]=[]);
+  if(l.some(x=>x.u===u)){$('#l-err').textContent='Link này đã lưu rồi.';return}
+  l.push({u,t,d:today()});drawFilm();render();toast('Đã lưu link');$('#l-u').focus();
+});
+dS.addEventListener('change',e=>{const c=e.target.closest('[data-site]');if(!c)return;const id=c.dataset.site;store.off=store.off.filter(x=>x!==id);if(!c.checked)store.off.push(id);save();$('#bk').value=exportStr()});
+dS.addEventListener('click',async e=>{
+  const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,msg=$('#bk-msg');
+  if(a==='delsite'){store.sites=store.sites.filter(s=>s.id!==b.dataset.sid);store.off=store.off.filter(x=>x!==b.dataset.sid);save();drawSet();toast('Đã xoá trang')}
+  if(a==='copy'){const ta=$('#bk');ta.value=exportStr();try{await navigator.clipboard.writeText(ta.value);msg.textContent='Đã sao chép. Dán vào ô này ở máy khác rồi bấm Khôi phục.'}catch(err){ta.focus();ta.select();msg.textContent='Trình duyệt không cho tự sao chép: dữ liệu đã được bôi đen, anh bấm Ctrl+C.'}}
+  if(a==='restore'){
+    let d;try{d=JSON.parse($('#bk').value)}catch(err){msg.textContent='Ô trên không phải dữ liệu sao lưu của app.';return}
+    if(!isObj(d)||d.app!=='loc-phim'){msg.textContent='Ô trên không phải dữ liệu sao lưu của app.';return}
+    if(!arm(b,'Bấm lần nữa: thay toàn bộ dữ liệu'))return;
+    store=norm(Object.assign({},d,{f:store.f}));rebuild();render();drawSet();
+    $('#bk-msg').textContent=`Đã khôi phục: ${Object.keys(store.seen).length} phim đã xem, ${Object.keys(store.links).length} phim có link, ${store.custom.length} phim tự thêm.`;
+  }
+  if(a==='wipe'&&arm(b,'Bấm lần nữa để xoá hết')){store=norm({f:defF()});$('#q').value='';rebuild();render();drawSet();$('#bk-msg').textContent='Đã xoá hết dữ liệu đã lưu.'}
+});
+dS.addEventListener('submit',e=>{
+  e.preventDefault();
+  const n=$('#s-n').value.trim(),u=$('#s-u').value.trim(),er=$('#s-err');
+  if(!n){er.textContent='Nhập tên trang.';$('#s-n').focus();return}
+  if(!/\{(goc|viet|nam)\}/.test(u)){er.textContent='Mẫu link phải có {goc} hoặc {viet} ở chỗ tên phim.';$('#s-u').focus();return}
+  if(!okUrl(u.replace(/\{(goc|viet|nam)\}/g,'x'))){er.textContent='Mẫu link phải bắt đầu bằng https://';$('#s-u').focus();return}
+  store.sites.push({id:'c-'+Date.now().toString(36),name:n,url:u,desc:host(u.replace(/\{(goc|viet|nam)\}/g,'x'))});save();drawSet();toast('Đã thêm trang '+n);
+});
+dA.addEventListener('submit',e=>{
+  e.preventDefault();
+  const vi=$('#a-vi').value.trim(),en=$('#a-en').value.trim(),y=$('#a-y').value.trim(),er=$('#a-err');
+  if(!vi&&!en){er.textContent='Nhập ít nhất một tên phim.';$('#a-vi').focus();return}
+  if(!years(y).length){er.textContent='Nhập năm ra mắt, ví dụ 2024.';$('#a-y').focus();return}
+  const r=store.custom.reduce((a,m)=>Math.max(a,m.r),0)+1;
+  const m=fixMovie({id:'u-'+Date.now().toString(36),r,vi,en,y,g:$('#a-g').value,nuoc:$('#a-nuoc').value.trim()||'Chưa rõ',ht:$('#a-ht').value});
+  store.custom.push(m);rebuild();hide(dA);go('all',{ds:'5'});toast('Đã thêm '+title(m));
+});
+
+rebuild();
+$('#q').value=view==='all'?store.f.q:'';
+if(view==='home')store.f.q='';
+renderHero();
+render();
+}
+</script>
+</body>
+</html>
